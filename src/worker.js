@@ -2,9 +2,15 @@
 // 画面ファイルは assets から配信され、/api/* だけここに来る
 
 // タグの候補（index.html の TAGS と合わせる）
-const AGES = ["15-18", "19-22", "23-34", "35-64", "65+"];
+const AGES = ["-15", "15-18", "19-22", "23-34", "35-64", "65+", "unknown"];   // 複数選択可。保存は "-15|35-64" のように | でつなぐ。unknown = 年齢層不明（単独のみ）
 const GROUPS = ["CP", "FM", "GG", "BG", "XG", "MX", "G", "B"];   // カップル/家族/女の子G/男の子G/男女混合/年齢差/女の子1人/男の子1人
-const COUNT_MIN = 1, COUNT_MAX = 30;
+const COUNT_MIN = 1, COUNT_MAX = 31;   // 31 = 「30+」（30人より多い）
+const TALLY_MAX = 999;                 // 大人数モード（数えながらタップ）は正確な人数を999人まで
+// 動き（複数選択可。保存は "walking|cycling" のように | でつなぐ）
+const MOTIONS = ["standing", "sitting", "walking", "running", "cycling", "other"];   // 立っている/座っている/歩いている/走っている/自転車で移動/その他
+const MOVING = ["walking", "running", "cycling"];   // これを含むときは「方向」が必須
+const LEGACY_MOTIONS = ["moving"];                  // 以前の「動いている」（古い記録の表示用）
+const DIRECTIONS = ["to_station", "from_station", "crossing", "mixed"];   // 駅方向へ/駅から離れる方向へ/横切る・その他/混在・不明
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -13,15 +19,54 @@ const bad = (msg, status = 400) => json({ error: msg }, status);
 // D1の行 → アプリで使う形
 const toRecord = r => ({
   id: r.id, uid: r.uid, user: r.user, age: r.age, group: r.grp, gender: r.gender,
-  countMin: r.count_min, countMax: r.count_max, note: r.note,
+  countMin: r.count_min, countMax: r.count_max, note: r.note, memo: r.memo ?? "", motion: r.motion ?? "", direction: r.direction ?? "", countMode: r.count_mode ?? "",
   clientTime: r.client_time, clientISO: r.client_iso, tzOffsetMin: r.tz_offset,
   lat: r.lat, lng: r.lng, acc: r.acc,
   gpxLat: r.gpx_lat, gpxLng: r.gpx_lng, gpxDiffSec: r.gpx_diff_sec, gpxInterp: r.gpx_interp == null ? null : !!r.gpx_interp, gpxFile: r.gpx_file,
   serverTime: r.server_time, updatedAt: r.updated_at, deleted: !!r.deleted,
 });
 
+// 物の記録
+const toObject = r => ({
+  id: r.id, uid: r.uid, user: r.user, name: r.name, qty: r.qty, place: r.place, state: r.state, feeling: r.feeling, memo: r.memo,
+  clientTime: r.client_time, clientISO: r.client_iso, tzOffsetMin: r.tz_offset,
+  gpxLat: r.gpx_lat, gpxLng: r.gpx_lng, gpxDiffSec: r.gpx_diff_sec, gpxFile: r.gpx_file,
+  serverTime: r.server_time, updatedAt: r.updated_at, deleted: !!r.deleted,
+});
+
+// ---- 表の自動更新：列や表が足りなければ最初のリクエストで追加する（手作業のSQLは不要） ----
+let schemaReady = null;
+const ensureSchema = env => schemaReady ??= (async () => {
+  const cols = (await env.DB.prepare("PRAGMA table_info(records)").all()).results.map(c => c.name);
+  const add = [];
+  if (!cols.includes("memo")) add.push(env.DB.prepare("ALTER TABLE records ADD COLUMN memo TEXT"));
+  if (!cols.includes("motion")) add.push(env.DB.prepare("ALTER TABLE records ADD COLUMN motion TEXT"));
+  if (!cols.includes("direction")) add.push(env.DB.prepare("ALTER TABLE records ADD COLUMN direction TEXT"));
+  if (!cols.includes("count_mode")) add.push(env.DB.prepare("ALTER TABLE records ADD COLUMN count_mode TEXT"));
+  add.push(env.DB.prepare(`CREATE TABLE IF NOT EXISTS objects (
+    id TEXT PRIMARY KEY, uid TEXT NOT NULL, user TEXT NOT NULL, name TEXT NOT NULL, qty INTEGER NOT NULL,
+    place TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT '', feeling TEXT NOT NULL DEFAULT '', memo TEXT NOT NULL DEFAULT '',
+    client_time INTEGER NOT NULL, client_iso TEXT, tz_offset INTEGER,
+    gpx_lat REAL, gpx_lng REAL, gpx_diff_sec REAL, gpx_file TEXT,
+    server_time INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)`));
+  add.push(env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_objects_time ON objects (client_time)"));
+  await env.DB.batch(add);
+})().catch(e => { schemaReady = null; throw e; });
+
 // 性別は入力せず、グループから自動で決める（女の子→F、男の子→M、それ以外は空欄）
 const genderOf = g => (g === "GG" || g === "G") ? "F" : (g === "BG" || g === "B") ? "M" : "";
+// 年齢は "-15|35-64" のように複数。正しい候補だけを決まった順に並べ直す
+const normAges = a => { const parts = String(a || "").split("|");
+  if (parts.includes("unknown") && parts.length > 1) return null;   // 「不明」は他の年齢層と一緒に選ばない
+  return parts.every(p => AGES.includes(p)) ? AGES.filter(x => parts.includes(x)).join("|") : null; };
+// 人数の入れ方：tally = 大人数モード（数えながらタップ）、それ以外は空
+const countModeOf = b => b.countMode === "tally" ? "tally" : null;
+
+// 動きを決まった順に並べ直す（不正なら null、空なら ""）
+const normMotion = m => { if (!m) return ""; const parts = String(m).split("|");
+  if (parts.length === 1 && LEGACY_MOTIONS.includes(parts[0])) return parts[0];
+  return parts.every(p => MOTIONS.includes(p)) ? MOTIONS.filter(x => parts.includes(x)).join("|") : null; };
+const isMoving = m => String(m || "").split("|").some(p => MOVING.includes(p) || LEGACY_MOTIONS.includes(p));
 
 const isStr = (v, max) => typeof v === "string" && v.length <= max;
 const isInt = v => Number.isInteger(v);
@@ -60,15 +105,30 @@ async function listTracks(env, from, to, user){
 const validPoint = p => Array.isArray(p) && p.length >= 3 && isInt(p[0]) && Number.isFinite(p[1]) && Number.isFinite(p[2])
   && Math.abs(p[1]) <= 90 && Math.abs(p[2]) <= 180;
 
-function validate(b) {
-  if (!isStr(b.id, 64) || !/^[\w-]{8,64}$/.test(b.id)) return "id";
+function validate(b, edit) {
+  if (!edit && (!isStr(b.id, 64) || !/^[\w-]{8,64}$/.test(b.id))) return "id";
   if (!isStr(b.uid, 64) || !b.uid) return "uid";
-  if (!isStr(b.user, 40) || !b.user.trim()) return "user";
-  if (!AGES.includes(b.age)) return "age";
+  if (!edit && (!isStr(b.user, 40) || !b.user.trim())) return "user";
+  if (!normAges(b.age)) return "age";
   if (!GROUPS.includes(b.group)) return "group";
-  if (!isInt(b.countMin) || !isInt(b.countMax) || b.countMin < COUNT_MIN || b.countMax > COUNT_MAX || b.countMin > b.countMax) return "count";
+  const cmax = b.countMode === "tally" ? TALLY_MAX : COUNT_MAX;
+  if (!isInt(b.countMin) || !isInt(b.countMax) || b.countMin < COUNT_MIN || b.countMax > cmax || b.countMin > b.countMax) return "count";
   if (!isStr(b.note ?? "", 500)) return "note";
-  if (!isInt(b.clientTime)) return "clientTime";
+  if (!isStr(b.memo ?? "", 1000)) return "memo";
+  if (normMotion(b.motion) == null) return "motion";
+  if (b.direction && !DIRECTIONS.includes(b.direction)) return "direction";
+  if (!edit && !isInt(b.clientTime)) return "clientTime";
+  return null;
+}
+function validateObject(b, edit) {
+  if (!edit && (!isStr(b.id, 64) || !/^[\w-]{8,64}$/.test(b.id))) return "id";
+  if (!isStr(b.uid, 64) || !b.uid) return "uid";
+  if (!edit && (!isStr(b.user, 40) || !b.user.trim())) return "user";
+  if (!isStr(b.name, 100) || !b.name.trim()) return "name";
+  if (!isInt(b.qty) || b.qty < COUNT_MIN || b.qty > COUNT_MAX) return "qty";
+  for (const k of ["place", "state", "feeling"]) if (!isStr(b[k] ?? "", 200)) return k;
+  if (!isStr(b.memo ?? "", 1000)) return "memo";
+  if (!edit && !isInt(b.clientTime)) return "clientTime";
   return null;
 }
 
@@ -82,6 +142,7 @@ export default {
     const now = Date.now();
 
     try {
+      await ensureSchema(env);
       if (path === "/api/health") return json({ ok: true, time: now });
 
       // 名前がすでに別のスマホで使われているか（大文字・小文字は区別しない）
@@ -117,11 +178,12 @@ export default {
         const err = validate(b);
         if (err) return bad("invalid " + err);
         await env.DB.prepare(
-          `INSERT OR IGNORE INTO records (id, uid, user, age, grp, gender, count_min, count_max, note, client_time, client_iso, tz_offset, lat, lng, acc, server_time, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16)`
-        ).bind(b.id, b.uid, b.user.trim(), b.age, b.group, genderOf(b.group), b.countMin, b.countMax, (b.note ?? "").trim(),
+          `INSERT OR IGNORE INTO records (id, uid, user, age, grp, gender, count_min, count_max, note, client_time, client_iso, tz_offset, lat, lng, acc, server_time, updated_at, memo, motion, direction, count_mode)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16, ?17, ?18, ?19, ?20)`
+        ).bind(b.id, b.uid, b.user.trim(), normAges(b.age), b.group, genderOf(b.group), b.countMin, b.countMax, (b.note ?? "").trim(),
           b.clientTime, isStr(b.clientISO, 40) ? b.clientISO : null, isInt(b.tzOffsetMin) ? b.tzOffsetMin : null,
-          numOrNull(b.lat), numOrNull(b.lng), numOrNull(b.acc), now).run();
+          numOrNull(b.lat), numOrNull(b.lng), numOrNull(b.acc), now, (b.memo ?? "").trim(), normMotion(b.motion) || null,
+          isMoving(b.motion) && b.direction ? b.direction : null, countModeOf(b)).run();
         const row = await env.DB.prepare("SELECT * FROM records WHERE id = ?1").bind(b.id).first();
         return json({ record: row && toRecord(row) }, 201);
       }
@@ -137,6 +199,49 @@ export default {
           stmt.bind(i.id, numOrNull(i.gpxLat), numOrNull(i.gpxLng), numOrNull(i.gpxDiffSec), i.gpxInterp ? 1 : 0, isStr(i.gpxFile, 200) ? i.gpxFile : null, now));
         for (let k = 0; k < batch.length; k += 100) await env.DB.batch(batch.slice(k, k + 100));
         return json({ updated: batch.length });
+      }
+
+      // ---- 物の記録 ----
+      if (path === "/api/objects" && req.method === "GET") {
+        const from = Number(url.searchParams.get("from") ?? 0), to = Number(url.searchParams.get("to") ?? 8.64e15);
+        const uid = url.searchParams.get("uid");
+        const rows = await env.DB.prepare(`SELECT * FROM objects WHERE client_time >= ?1 AND client_time <= ?2 AND deleted = 0 ${uid ? "AND uid = ?3" : ""} ORDER BY client_time DESC LIMIT 5000`)
+          .bind(from, to, ...(uid ? [uid] : [])).all();
+        return json({ objects: rows.results.map(toObject), now });
+      }
+      if (path === "/api/objects" && req.method === "POST") {
+        const b = await req.json();
+        const err = validateObject(b);
+        if (err) return bad("invalid " + err);
+        await env.DB.prepare(`INSERT OR IGNORE INTO objects (id, uid, user, name, qty, place, state, feeling, memo, client_time, client_iso, tz_offset, server_time, updated_at)
+          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13)`)
+          .bind(b.id, b.uid, b.user.trim(), b.name.trim(), b.qty, (b.place ?? "").trim(), (b.state ?? "").trim(), (b.feeling ?? "").trim(), (b.memo ?? "").trim(),
+            b.clientTime, isStr(b.clientISO, 40) ? b.clientISO : null, isInt(b.tzOffsetMin) ? b.tzOffsetMin : null, now).run();
+        const row = await env.DB.prepare("SELECT * FROM objects WHERE id = ?1").bind(b.id).first();
+        return json({ object: row && toObject(row) }, 201);
+      }
+      if (path === "/api/objects/gpx" && req.method === "POST") {
+        const { items } = await req.json();
+        if (!Array.isArray(items) || items.length > 2000) return bad("invalid items");
+        const stmt = env.DB.prepare("UPDATE objects SET gpx_lat = ?2, gpx_lng = ?3, gpx_diff_sec = ?4, gpx_file = ?5, updated_at = ?6 WHERE id = ?1 AND deleted = 0");
+        const batch = items.filter(i => isStr(i.id, 64)).map(i => stmt.bind(i.id, numOrNull(i.gpxLat), numOrNull(i.gpxLng), numOrNull(i.gpxDiffSec), isStr(i.gpxFile, 200) ? i.gpxFile : null, now));
+        for (let k = 0; k < batch.length; k += 100) await env.DB.batch(batch.slice(k, k + 100));
+        return json({ updated: batch.length });
+      }
+      const om = path.match(/^\/api\/objects\/([\w-]{8,64})$/);
+      if (om && req.method === "PUT") {
+        const b = await req.json();
+        const err = validateObject(b, true); if (err) return bad("invalid " + err);
+        const r = await env.DB.prepare("UPDATE objects SET name = ?3, qty = ?4, place = ?5, state = ?6, feeling = ?7, memo = ?8, updated_at = ?9 WHERE id = ?1 AND uid = ?2 AND deleted = 0")
+          .bind(om[1], b.uid, b.name.trim(), b.qty, (b.place ?? "").trim(), (b.state ?? "").trim(), (b.feeling ?? "").trim(), (b.memo ?? "").trim(), now).run();
+        if (!r.meta.changes) return bad("not found or not yours", 404);
+        const row = await env.DB.prepare("SELECT * FROM objects WHERE id = ?1").bind(om[1]).first();
+        return json({ object: toObject(row) });
+      }
+      if (om && req.method === "DELETE") {
+        const uid = url.searchParams.get("uid") || "";
+        const r = await env.DB.prepare("UPDATE objects SET deleted = 1, updated_at = ?3 WHERE id = ?1 AND uid = ?2").bind(om[1], uid, now).run();
+        return r.meta.changes ? json({ ok: true }) : bad("not found or not yours", 404);
       }
 
       // ---- 軌跡 ----
@@ -207,6 +312,19 @@ export default {
         return json({ records: rows.results.map(toRecord), now });
       }
 
+      if (path === "/api/admin/objects" && req.method === "GET") {
+        const e = adminErr(); if (e) return e;
+        const from = Number(url.searchParams.get("from") ?? 0), to = Number(url.searchParams.get("to") ?? 8.64e15);
+        const rows = await env.DB.prepare("SELECT * FROM objects WHERE client_time >= ?1 AND client_time <= ?2 AND deleted = 0 ORDER BY client_time DESC LIMIT 20000").bind(from, to).all();
+        return json({ objects: rows.results.map(toObject), now });
+      }
+      const aom = path.match(/^\/api\/admin\/objects\/([\w-]{8,64})$/);
+      if (aom && req.method === "DELETE") {
+        const e = adminErr(); if (e) return e;
+        const r = await env.DB.prepare("UPDATE objects SET deleted = 1, updated_at = ?2 WHERE id = ?1").bind(aom[1], now).run();
+        return r.meta.changes ? json({ ok: true }) : bad("not found", 404);
+      }
+
       if (path === "/api/admin/tracks" && req.method === "GET") {
         const e = adminErr(); if (e) return e;
         const from = Number(url.searchParams.get("from") ?? 0), to = Number(url.searchParams.get("to") ?? 8.64e15);
@@ -231,8 +349,18 @@ export default {
         const e = adminErr(); return e || json({ ok: true });
       }
 
-      // 削除（記録した端末だけ。差分取得で他の端末にも伝わるよう論理削除）
+      // 削除・編集（記録した端末だけ。差分取得で他の端末にも伝わるよう論理削除・updated_at を更新）
       const m = path.match(/^\/api\/records\/([\w-]{8,64})$/);
+      if (m && req.method === "PUT") {
+        const b = await req.json();
+        const err = validate(b, true); if (err) return bad("invalid " + err);
+        const r = await env.DB.prepare(`UPDATE records SET age = ?3, grp = ?4, gender = ?5, count_min = ?6, count_max = ?7, note = ?8, memo = ?9, motion = ?10, direction = ?11, updated_at = ?12, count_mode = ?13
+          WHERE id = ?1 AND uid = ?2 AND deleted = 0`).bind(m[1], b.uid, normAges(b.age), b.group, genderOf(b.group), b.countMin, b.countMax, (b.note ?? "").trim(), (b.memo ?? "").trim(),
+            normMotion(b.motion) || null, isMoving(b.motion) && b.direction ? b.direction : null, now, countModeOf(b)).run();
+        if (!r.meta.changes) return bad("not found or not yours", 404);
+        const row = await env.DB.prepare("SELECT * FROM records WHERE id = ?1").bind(m[1]).first();
+        return json({ record: toRecord(row) });
+      }
       if (m && req.method === "DELETE") {
         const uid = url.searchParams.get("uid") || "";
         const r = await env.DB.prepare("UPDATE records SET deleted = 1, updated_at = ?3 WHERE id = ?1 AND uid = ?2").bind(m[1], uid, now).run();

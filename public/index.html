@@ -54,13 +54,46 @@ main{max-width:620px;margin:0 auto;padding:2px 16px calc(176px + env(safe-area-i
 .view.active{display:block;animation:in .22s ease}
 @keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-/* clock */
-.clock{display:flex;align-items:flex-end;justify-content:space-between;padding:6px 2px 14px}
-.clock .t{font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1}
-.clock .t small{font-size:20px;color:var(--muted);font-weight:600;letter-spacing:0}
-.clock .d{color:var(--muted);font-size:13px;margin-top:6px}
-.geo{flex:none;white-space:nowrap;font-size:12px;color:var(--muted);text-align:right;line-height:1.35}
-.geo b{display:block;color:var(--ink);font-size:13px}
+
+[hidden]{display:none!important}
+/* 観察時刻 */
+.obs{display:flex;align-items:center;gap:12px;padding:14px;transition:background-color .2s,border-color .2s}
+.obs-now{flex:1;min-width:0}
+.obs .t{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.obs .t small{font-size:16px;color:var(--muted);font-weight:600;letter-spacing:0}
+.obs .d{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+.obs-btn{flex:none;min-height:64px;padding:8px 16px;border:0;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:15px;line-height:1.3;
+  display:flex;align-items:center;gap:8px;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 30%,transparent);transition:transform .08s}
+.obs-btn:active{transform:scale(.96)}
+.obs-btn svg{width:22px;height:22px;flex:none}
+.obs.set{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.obs-set{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.obs-set .tx{flex:1;min-width:0}
+.obs-set .lb{display:block;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.obs-set b{display:block;font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.1;color:var(--ink)}
+.obs-set b small{font-size:15px;color:var(--muted);font-weight:600;letter-spacing:0}
+.obs-set .ago{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.obs-set .ago.old{color:var(--danger)}
+.obs-redo{flex:none;height:44px;padding:0 14px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:12px;font-weight:700;font-size:14px}
+.editbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 10px 10px 14px;border-radius:14px;background:var(--warn-bg);color:var(--warn-ink);font-size:13.5px;font-weight:700}
+.editbar span{flex:1;min-width:0}
+.editbar button{flex:none;border:0;border-radius:10px;padding:8px 12px;background:var(--surface);color:var(--warn-ink);font-weight:700;font-size:13px}
+/* 人数（1つの数） */
+.one{display:flex;align-items:center;justify-content:center;gap:14px}
+.one .step{width:58px;height:58px;font-size:28px}
+.one .count-val{flex:0 0 110px;font-size:44px}
+.rng-tgl{display:block;margin:12px auto 0;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+/* 方向 */
+.slot.full{grid-template-columns:1fr}
+.slot.full>*{grid-column:1/-1!important}
+.slot.full label small{display:inline;margin-left:6px}
+.mchip{white-space:nowrap;font-size:13.5px}
+.mchips.dir{grid-template-columns:repeat(2,1fr)}
+.mchips.dir .mchip{white-space:normal}
+.ed{flex:none;align-self:flex-start;width:32px;height:32px;border:0;border-radius:10px;background:none;color:var(--muted);display:grid;place-items:center}
+.ed:hover{background:var(--bg);color:var(--accent)}
+.ed svg{width:17px;height:17px}
+.rec-acts,.o-acts{flex:none;display:flex;flex-direction:column;gap:2px}
 
 /* cards */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 14px 16px;margin-bottom:12px}
@@ -145,6 +178,43 @@ textarea:focus{outline:none;border-color:var(--accent);background:var(--surface)
 .rule{font-size:12px;color:var(--muted);margin:0 0 6px;line-height:1.5}
 .linkbtn{border:0;background:none;color:var(--muted);font-size:12px;font-weight:700;padding:4px 6px;border-radius:8px}
 .linkbtn:hover{background:var(--bg);color:var(--ink)}
+
+/* 人／物 切り替え */
+.kind{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.kind .seg{flex:1;display:flex}
+.kind .seg button{flex:1;padding:9px 0;font-size:14px}
+.kind small{flex:none;font-size:11px;color:var(--muted);font-weight:600}
+.pane{display:none}
+.pane.on{display:block}
+.pane.from-r{animation:fromR .22s ease}
+.pane.from-l{animation:fromL .22s ease}
+@keyframes fromR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes fromL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+/* 動き */
+.mchips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mchip{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;height:44px;font-size:14px;font-weight:700}
+.mchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sugg.wrap{flex-wrap:wrap;overflow:visible}
+.slot input.other-in{grid-column:2;margin-top:2px;border-color:var(--accent)}
+.sugg-lb{grid-column:2;font-size:10.5px;font-weight:700;color:var(--muted);margin:2px 0 -2px;letter-spacing:.04em}
+.sugg-lb[hidden]{display:none}
+.req{color:var(--danger);font-size:10.5px;font-weight:700;margin-left:2px}
+/* メモ・物の入力 */
+.memo{margin-top:12px}
+.memo label,.of label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+.memo label small,.of label small{font-weight:600;color:var(--muted);font-size:11px;margin-left:4px}
+.memo textarea,.of textarea{min-height:64px}
+.of{display:flex;flex-direction:column;gap:12px}
+.of input{width:100%;height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px}
+.of input:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+.qty{display:flex;align-items:center;gap:8px}
+.qty .count-val{font-size:30px;flex:0 0 76px}
+.olist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.olist li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 8px 10px 12px;background:var(--surface)}
+.olist .ot{flex:none;width:52px;font-weight:700;font-size:15px}
+.olist .ob{flex:1;min-width:0;font-size:13.5px;line-height:1.5;word-break:break-word}
+.olist .ob b{font-size:15px}
+.olist .ob span{color:var(--muted)}
 
 /* 軌跡 */
 .trk{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px}
@@ -233,6 +303,49 @@ body:not([data-view="input"]) .savebar{display:none}
 .result div{font-size:13px;background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:8px 11px;font-weight:600}
 .result div.bad{background:var(--warn-bg);color:var(--warn-ink)}
 
+/* 練習モード・メニュー */
+.pill-practice{border:0;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:#ffe3c2;color:#8a3b00}
+@media (prefers-color-scheme:dark){.pill-practice{background:#4a2c0c;color:#ffc58a}}
+.menu-btn{flex:none;width:36px;height:36px;border:1px solid var(--line);background:var(--surface);border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.menu-btn svg{width:18px;height:18px}
+.practice-bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 10px 10px 14px;border-radius:14px;background:#ffe3c2;color:#8a3b00;font-size:13px;font-weight:700;line-height:1.45}
+@media (prefers-color-scheme:dark){.practice-bar{background:#4a2c0c;color:#ffc58a}}
+.practice-bar span{flex:1;min-width:0}
+.practice-bar button{flex:none;border:0;border-radius:10px;padding:8px 11px;background:var(--surface);color:inherit;font-weight:700;font-size:12.5px}
+body.practice .save{background:#c25e00}
+.menu-list{display:grid;gap:8px;margin-top:6px}
+.menu-list a,.menu-list button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 14px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:700;text-decoration:none;text-align:left}
+.menu-list .ico{font-size:18px;width:22px;text-align:center}
+.menu-list .danger{color:var(--danger)}
+.menu-list small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+/* 大人数モード */
+.tally-btn{display:block;margin:10px auto 0;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px}
+.tally-big{font-size:72px;font-weight:800;text-align:center;letter-spacing:-.03em;line-height:1.1;margin:6px 0 2px}
+.tally-big small{font-size:22px;color:var(--muted);font-weight:700}
+.tally-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.tally-grid button{height:64px;border:0;border-radius:16px;background:var(--accent-soft);color:var(--accent);font-size:22px;font-weight:800}
+.tally-grid button.main{grid-column:1/-1;height:96px;font-size:30px;background:var(--accent);color:var(--accent-ink)}
+.tally-grid button.minus{background:var(--bg);color:var(--ink);font-size:18px}
+.tally-row{display:flex;gap:10px;margin-top:12px}
+.tally-row .btn{margin-top:0}
+.cnt-mode{display:block;text-align:center;font-size:12px;color:var(--muted);font-weight:700;margin-top:4px}
+/* 誰：グループと合わない候補 */
+.sg:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.who-note{font-size:12px;color:var(--muted);font-weight:600}
+/* チュートリアル */
+.tut{position:fixed;inset:0;z-index:80}
+.tut-hl{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(8,14,12,.62);transition:all .25s;pointer-events:none;outline:3px solid #ffd27a;outline-offset:2px}
+.tut-hl.none{left:50%;top:40%;width:0;height:0;outline:0}
+.tut-card{position:fixed;left:12px;right:12px;max-width:440px;margin:0 auto;background:var(--surface);color:var(--ink);border-radius:18px;padding:16px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.tut-card .stp{font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.04em}
+.tut-card h3{margin:4px 0 6px;font-size:17px}
+.tut-card p{margin:0;font-size:14px;line-height:1.6;color:var(--ink)}
+.tut-btns{display:flex;gap:8px;margin-top:14px;align-items:center}
+.tut-btns .sp{flex:1}
+.tut-btns button{border:0;border-radius:11px;padding:10px 14px;font-weight:700;font-size:14px;background:var(--bg);color:var(--ink)}
+.tut-btns button.pri{background:var(--accent);color:var(--accent-ink)}
+.tut-btns button.skip{background:none;color:var(--muted);padding:10px 4px}
+
 /* dialog + toast + banner */
 dialog{border:0;border-radius:22px;padding:0;width:min(92vw,400px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 dialog::backdrop{background:rgba(10,18,15,.45);backdrop-filter:blur(3px)}
@@ -259,9 +372,11 @@ dialog::backdrop{background:rgba(10,18,15,.45);backdrop-filter:blur(3px)}
 
 <header class="top">
   <div class="brand"><span class="mark"></span>ゼミ観測ログ<span id="demoPill" class="pill-demo" hidden>デモ</span></div>
-  <div style="display:flex;align-items:center;gap:10px">
+  <div style="display:flex;align-items:center;gap:8px">
     <span id="net" class="net"><i></i><span>オンライン</span></span>
+    <button id="modePill" class="pill-practice" type="button" hidden>練習中</button>
     <button id="userChip" class="user-chip" type="button" aria-label="名前を変更"><span class="av" id="userAv">?</span><span id="userName">未設定</span></button>
+    <button id="menuBtn" class="menu-btn" type="button" aria-label="メニュー（使い方・練習モード）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
 
@@ -270,10 +385,17 @@ dialog::backdrop{background:rgba(10,18,15,.45);backdrop-filter:blur(3px)}
 
   <!-- 入力 -->
   <section id="view-input" class="view active" aria-label="入力">
-    <div class="clock">
-      <div>
+    <div class="practice-bar" id="practiceBar" hidden><span>🧪 練習モード：記録はこのスマホの中だけに保存され、本番のデータには残りません</span><button id="practiceOff" type="button">本番に切り替え</button></div>
+    <div class="editbar" id="editBar" hidden><span id="editTxt">記録を編集中</span><button id="editCancel" type="button">編集をやめる</button></div>
+    <div class="card obs" id="obsCard">
+      <div class="obs-now" id="obsNow">
         <div class="t num" id="clockT">--:--<small>:--</small></div>
-        <div class="d" id="clockD">「記録する」を押した瞬間の時刻を保存</div>
+        <div class="d">見つけたら、まずここを押して観察時刻を確定</div>
+      </div>
+      <button class="obs-btn" id="obsBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>今の時刻を<br>記録</button>
+      <div class="obs-set" id="obsSet" hidden>
+        <div class="tx"><span class="lb" id="obsLb">観察時刻</span><b class="num" id="obsT">--:--:--</b><span class="ago" id="obsAgo"></span></div>
+        <button class="obs-redo" id="obsRedo" type="button">取り直す</button>
       </div>
     </div>
     <div class="card trk" id="trkCard">
@@ -281,10 +403,23 @@ dialog::backdrop{background:rgba(10,18,15,.45);backdrop-filter:blur(3px)}
       <div class="tx"><b>ルートヒストリー</b><span>観測の開始時に記録を始め、終わったらGPXを書き出して提出</span></div>
       <button class="go" id="trkBtn" type="button">開く</button>
     </div>
+    <div class="kind">
+      <div class="seg" id="kindSeg" role="tablist" aria-label="記録するもの">
+        <button data-v="person" class="on" type="button" role="tab">👥 人</button><button data-v="object" type="button" role="tab">📦 物</button>
+      </div>
+      <small>左右スワイプでも切替</small>
+    </div>
+
+    <!-- 人 -->
+    <div class="pane on" id="pane-person">
     <div id="fields"></div>
 
-    <div class="card">
+    <div class="card" id="cntCard">
       <div class="card-h"><h2>人数</h2><span class="val num" id="countLbl">1人</span></div>
+      <div class="one" id="cntOne">
+        <button class="step" type="button" data-k="one" data-d="-1" aria-label="1人減らす">−</button><div class="count-val num" id="oneVal">1</div><button class="step" type="button" data-k="one" data-d="1" aria-label="1人増やす">＋</button>
+      </div>
+      <div id="cntRange" hidden>
       <div class="rng">
         <div class="rng-col"><span class="lb">最小</span>
           <div class="stepper"><button class="step" type="button" data-k="min" data-d="-1" aria-label="最小を1人減らす">−</button><div class="count-val num" id="minVal">1</div><button class="step" type="button" data-k="min" data-d="1" aria-label="最小を1人増やす">＋</button></div>
@@ -295,21 +430,53 @@ dialog::backdrop{background:rgba(10,18,15,.45);backdrop-filter:blur(3px)}
         </div>
       </div>
       <div class="dual"><div class="track"></div><div class="fill" id="dualFill"></div>
-        <input type="range" id="rMin" min="1" max="30" step="1" value="1" aria-label="最小人数">
-        <input type="range" id="rMax" min="1" max="30" step="1" value="1" aria-label="最大人数">
+        <input type="range" id="rMin" min="1" max="31" step="1" value="1" aria-label="最小人数">
+        <input type="range" id="rMax" min="1" max="31" step="1" value="1" aria-label="最大人数">
       </div>
-      <div class="ticks num"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span></div>
+      <div class="ticks num"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30+</span></div>
+      </div>
+      <span class="cnt-mode" id="cntMode" hidden>大人数モードで数えた人数</span>
+      <button class="linkbtn rng-tgl" id="rangeTgl" type="button">正確に数えられないとき：範囲で入力</button>
+      <button class="tally-btn" id="tallyBtn" type="button">👥 大人数モード（数えながらタップ）</button>
     </div>
 
     <div class="card">
-      <div class="card-h"><h2>定型文（誰・どこ・何してる・感情）</h2><button class="linkbtn" id="noteClear" type="button">クリア</button></div>
-      <p class="rule">名詞や動詞だけで短く（「〜していた」「〜だった」は不要）。どこと感情は具体的に。</p>
+      <div class="card-h"><h2>定型文（誰・どこ・動き・方向・何してる・感情）</h2><button class="linkbtn" id="noteClear" type="button">クリア</button></div>
+      <p class="rule">すべて必須です。名詞や動詞だけで短く（「〜していた」「〜だった」は不要）。どこと感情は具体的に。</p>
       <div id="slots"></div>
       <div class="preview empty" id="notePreview">入力すると「誰、どこ、何してる、感情」の形でここに表示されます</div>
+      <div class="memo"><label for="memo">メモ<small>任意・定型文に入らないこと</small></label>
+        <textarea id="memo" maxlength="1000" placeholder="例：雨が降り始めた／イベント開催中"></textarea></div>
       <label class="keep row" style="justify-content:flex-start">
         <span class="switch"><input type="checkbox" id="keepNote" checked><span></span></span>
         記録後も「どこ」を残す（同じ場所で続けて記録するとき便利）
       </label>
+    </div>
+    </div>
+
+    <!-- 物 -->
+    <div class="pane" id="pane-object">
+      <div class="card">
+        <div class="card-h"><h2>物の記録</h2><button class="linkbtn" id="objClear" type="button">クリア</button></div>
+        <p class="rule">メモ以外は必須です。名詞や動詞だけで短く。</p>
+        <div class="of">
+          <div><label for="obj-name">物</label><input id="obj-name" data-ok maxlength="100" autocomplete="off" placeholder="例：自転車"></div>
+          <div><label>数</label>
+            <div class="qty"><button class="step" type="button" data-q="-1" aria-label="1つ減らす">−</button><div class="count-val num" id="qtyVal">1</div><button class="step" type="button" data-q="1" aria-label="1つ増やす">＋</button></div></div>
+          <div><label for="obj-place">どこ</label><input id="obj-place" data-ok maxlength="200" autocomplete="off" placeholder="例：駅前の歩道"></div>
+          <div><label for="obj-state">状態</label><input id="obj-state" data-ok maxlength="200" autocomplete="off" placeholder="例：放置されている"></div>
+          <div><label for="obj-feeling">自分の感情</label><input id="obj-feeling" data-ok maxlength="200" autocomplete="off" placeholder="毎回自分の言葉で（例：通りにくい）"></div>
+          <div><label for="obj-memo">メモ<small>任意</small></label><textarea id="obj-memo" maxlength="1000"></textarea></div>
+        </div>
+        <label class="keep row" style="justify-content:flex-start">
+          <span class="switch"><input type="checkbox" id="objKeep" checked><span></span></span>
+          記録後も「どこ」を残す
+        </label>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>今日の自分の物の記録</h2></div>
+        <div id="objList"></div>
+      </div>
     </div>
   </section>
 
@@ -337,12 +504,11 @@ dialog::backdrop{background:rgba(10,18,15,.45);backdrop-filter:blur(3px)}
     <div id="map"></div>
     <div class="legend" id="legend"></div>
     <div class="card">
-      <h3>ルートヒストリーのGPXと照合（予備）</h3>
-      <p class="muted">アプリの「軌跡の記録」を使った記録には位置が自動で付くので、照合は不要です。ルートヒストリーで記録した場合は、GPXの時刻と記録時刻を突き合わせて、記録した瞬間の位置を求めます。</p>
+      <h3>ルートヒストリーのGPXと照合</h3>
+      <p class="muted">ルートヒストリーのGPXの時刻と記録時刻を突き合わせて、記録した瞬間の位置を求めます（まとめて結合するときは管理ページから）。</p>
       <label class="btn file-btn">GPXファイルを選ぶ<input type="file" id="gpxInput" multiple></label>
       <div class="gpx-list" id="gpxList"></div>
-      <div class="gap-row"><span>許容する時間差</span>
-        <select class="select" id="maxGap"><option value="60">1分以内</option><option value="180">3分以内</option><option value="300" selected>5分以内</option><option value="900">15分以内</option></select>
+      <div class="gap-row"><span>許容する時間差：1分以内</span>
       </div>
       <button class="btn primary" id="matchBtn" type="button" disabled>照合する</button>
       <div class="result" id="matchResult"></div>
@@ -351,7 +517,8 @@ dialog::backdrop{background:rgba(10,18,15,.45);backdrop-filter:blur(3px)}
     <div class="card">
       <h3>データの書き出し</h3>
       <p class="muted">全期間の記録をCSVで保存します（Excelでそのまま開けます）。照合済みの位置も列に入ります。</p>
-      <button class="btn" id="csvBtn" type="button">CSVをダウンロード</button>
+      <button class="btn" id="csvBtn" type="button">人の記録のCSV</button>
+      <button class="btn" id="csvObjBtn" type="button">物の記録のCSV</button>
     </div>
   </section>
 </main>
@@ -379,6 +546,43 @@ dialog::backdrop{background:rgba(10,18,15,.45);backdrop-filter:blur(3px)}
   </form>
 </dialog>
 
+<dialog id="menuDlg">
+  <div class="dlg">
+    <h2>メニュー</h2>
+    <div class="menu-list">
+      <a href="manual" target="_blank" rel="noopener"><span class="ico">📖</span><span>使い方（マニュアル）</span></a>
+      <button type="button" id="mTut"><span class="ico">👆</span><span>チュートリアルをもう一度見る</span></button>
+      <button type="button" id="mMode"><span class="ico">🧪</span><span id="mModeLbl">練習モードにする</span></button>
+      <button type="button" id="mClear" class="danger" hidden><span class="ico">🧹</span><span>練習で記録したデータを消す<small>このスマホの練習データだけが消えます</small></span></button>
+      <button type="button" id="mName"><span class="ico">✏️</span><span>名前を変更</span></button>
+    </div>
+    <button class="btn" type="button" id="mClose">閉じる</button>
+  </div>
+</dialog>
+
+<dialog id="tallyDlg">
+  <div class="dlg">
+    <h2>大人数モード</h2>
+    <p>集団を見ながら、1人ずつ「＋1」。まとまっていれば「＋5」「＋10」。飲み会帰りの集団などに。</p>
+    <div class="tally-big num" id="tallyVal">0<small>人</small></div>
+    <div class="tally-grid">
+      <button type="button" class="main" data-t="1">＋1</button>
+      <button type="button" data-t="5">＋5</button>
+      <button type="button" data-t="10">＋10</button>
+      <button type="button" class="minus" data-t="-1">−1</button>
+    </div>
+    <div class="tally-row"><button class="btn" type="button" id="tallyReset">0に戻す</button><button class="btn" type="button" id="tallyCancel">やめる</button></div>
+    <button class="btn primary" type="button" id="tallyOk" disabled>この人数で決定</button>
+  </div>
+</dialog>
+
+<div class="tut" id="tut" hidden><div class="tut-hl none" id="tutHl"></div>
+  <div class="tut-card" id="tutCard" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+    <div class="stp" id="tutStep"></div><h3 id="tutTitle"></h3><p id="tutText"></p>
+    <div class="tut-btns"><button type="button" class="skip" id="tutSkip">スキップ</button><span class="sp"></span><button type="button" id="tutPrev">戻る</button><button type="button" class="pri" id="tutNext">次へ</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" type="button" hidden>取り消す</button></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
@@ -392,7 +596,7 @@ const DEMO = location.protocol === "file:" || new URLSearchParams(location.searc
 
 /* ② タグの設定（変えたら firestore.rules の候補も合わせて変更） */
 const TAGS = {
-  age:    { label: "年齢",     cols: 5, options: [["15-18"],["19-22"],["23-34"],["35-64"],["65+"]] },
+  age:    { label: "年齢（複数選択可）", cols: 4, multi: true, options: [["-15"],["15-18"],["19-22"],["23-34"],["35-64"],["65+"],["unknown"]] },
   // [CSVに出力するコード, 画面に表示する言葉, アイコン]
   group:  { label: "グループ", cols: 3, options: [
     ["CP", "カップル",           "💑"],
@@ -403,7 +607,19 @@ const TAGS = {
     ["MX", "年齢差のあるグループ", "🧓🧒"],
   ] },
 };
-const COUNT_MIN = 1, COUNT_MAX = 30;
+const COUNT_MIN = 1, COUNT_MAX = 31;   // 31 =「30+」
+const AGE_ORDER = ["-15", "15-18", "19-22", "23-34", "35-64", "65+", "unknown"];
+const ageLbl = v => v === "unknown" ? "不明" : v;   // unknown = 年齢層不明（他の年齢層とは一緒に選ばない）
+// 動き（複数選択可）。歩く・走る・自転車のときは「方向」も選ぶ
+const MOTIONS = [["standing", "立っている"], ["sitting", "座っている"], ["walking", "歩いている"], ["running", "走っている"], ["cycling", "自転車で移動"], ["other", "その他"]];
+const MOVING = ["walking", "running", "cycling"];
+const DIRECTIONS = [["to_station", "駅方向へ"], ["from_station", "駅から離れる方向へ"], ["crossing", "横切る・その他"], ["mixed", "混在・不明"]];
+const MOTION_ALL = Object.fromEntries([...MOTIONS, ["moving", "動いている"]]);   // moving は以前の記録
+const motionsOf = m => String(m || "").split("|").filter(Boolean);
+const dirLabel = v => (DIRECTIONS.find(d => d[0] === v) || [, ""])[1];
+const motionText = r => motionsOf(r.motion).map(x => MOTION_ALL[x] || x).join("・") + (r.direction ? `（${dirLabel(r.direction)}）` : "");
+const isMoving = a => a.some(x => MOVING.includes(x));
+const ageText = a => String(a || "").split("|").filter(Boolean).map(ageLbl).join("・");
 const GROUP_COLOR = { CP: "var(--g-CP)", FM: "var(--g-FM)", GG: "var(--g-GG)", BG: "var(--g-BG)", XG: "var(--g-XG)", MX: "var(--g-MX)", G: "var(--g-GG)", B: "var(--g-BG)" };
 // 1人のときの自動変換：女の子のグループ→G（女の子1人）、男の子のグループ→B（男の子1人）
 const SOLO = { GG: ["G", "女の子1人", "👧"], BG: ["B", "男の子1人", "👦"] };
@@ -430,12 +646,15 @@ const ls = { get(k, d=null){ try { const v = localStorage.getItem(k); return v ?
              set(k, v){ try { localStorage.setItem(k, v); } catch {} } };
 const optLabel = (key, v) => { const o = TAGS[key].options.find(x => x[0] === v); if (key === "group") return grpText(v); return o ? o[0] : v; };
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
-const fmtCount = r => r.countMin === r.countMax ? `${r.countMin}人` : `${r.countMin}〜${r.countMax}人`;
+const cntLabel = v => v >= 31 ? "30+" : String(v);
+// 大人数モード（tally）で数えた人数は正確な数なので「30+」にしない
+const fmtCount = r => r.countMode === "tally" ? `${r.countMin}人` : r.countMin === r.countMax ? `${cntLabel(r.countMin)}人` : `${cntLabel(r.countMin)}〜${cntLabel(r.countMax)}人`;
+const TALLY_MAX = 999;
 const startOfToday = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
 
 /* ---------- state ---------- */
 const state = {
-  sel: { age: null, group: null }, cmin: 1, cmax: 1, connected: true,
+  whoSel: [], whoOther: false, sel: { age: [], group: null, motion: [], direction: null }, cmin: 1, cmax: 1, crange: false, cmode: "", practice: ls.get("fl-practice") === "1", obsTime: null, edit: null, connected: true, kind: ls.get("fl-kind", "person"), oqty: 1, objects: [],
   user: ls.get("fl-user", ""), uid: null, geo: null, geoErr: null,
   records: [], period: "today", scope: "all", groupFilter: "",
   gpx: [], matches: new Map(), unseen: 0, view: "input",
@@ -444,30 +663,42 @@ const state = {
 let store = null, unsub = null;
 
 /* ---------- data stores ---------- */
-function demoStore(){
-  const KEY = "fl-demo-records";
-  let uid = ls.get("fl-demo-uid"); if (!uid) { uid = "local-" + Math.random().toString(36).slice(2, 10); ls.set("fl-demo-uid", uid); }
-  const bc = "BroadcastChannel" in window ? new BroadcastChannel("fieldlog") : null;
+// この端末の中だけに保存（デモ：prefix "fl-demo"、練習モード："fl-practice"）
+function demoStore(prefix = "fl-demo"){
+  const KEY = prefix + "-records";
+  let uid = ls.get(prefix + "-uid"); if (!uid) { uid = "local-" + Math.random().toString(36).slice(2, 10); ls.set(prefix + "-uid", uid); }
+  const bc = "BroadcastChannel" in window ? new BroadcastChannel(prefix) : null;
   let mem = null;
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return mem || []; } };
   const subs = new Set();
   const emit = () => { const all = read(); subs.forEach(s => s.cb(all.filter(r => r.clientTime >= s.since).sort((a,b) => b.clientTime - a.clientTime))); };
   const write = a => { mem = a; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} bc?.postMessage(1); emit(); };
   if (bc) bc.onmessage = emit;
-  return { uid,
+  return { uid, local: true,
+    clearAll(){ for (const k of ["-records", "-tracks", "-objects"]) try { localStorage.removeItem(prefix + k); } catch {} mem = []; emit(); },
     add(d){ const id = newId(); write([...read(), { ...d, id, uid, serverTime: Date.now() }]); return id; },
     subscribe(since, cb){ const s = { since, cb }; subs.add(s); emit(); return () => subs.delete(s); },
     fetchRange(from, to){ return Promise.resolve(read().filter(r => r.clientTime >= from && r.clientTime <= to)); },
     saveGpx(items){ const m = new Map(items.map(i => [i.id, i])); write(read().map(r => m.has(r.id) ? { ...r, ...m.get(r.id) } : r)); return Promise.resolve(); },
     remove(id){ write(read().filter(r => r.id !== id)); return Promise.resolve(); },
+    update(id, d){ write(read().map(r => r.id === id ? { ...r, ...d } : r)); return Promise.resolve(); },
     // 軌跡（デモ：この端末だけ）
-    _tr(){ try { return JSON.parse(localStorage.getItem("fl-demo-tracks") || "{}"); } catch { return {}; } },
-    _trw(o){ try { localStorage.setItem("fl-demo-tracks", JSON.stringify(o)); } catch {} },
+    _tr(){ try { return JSON.parse(localStorage.getItem(prefix + "-tracks") || "{}"); } catch { return {}; } },
+    _trw(o){ try { localStorage.setItem(prefix + "-tracks", JSON.stringify(o)); } catch {} },
     trackStart(m){ const o = this._tr(); o[m.id] = { ...m, uid, points: [], endedAt: null }; this._trw(o); },
     trackChunk(id, seq, pts){ const o = this._tr(); if (o[id]) { o[id].points.push(...pts); this._trw(o); } },
     trackEnd(id, endedAt){ const o = this._tr(); if (o[id]) { o[id].endedAt = endedAt; this._trw(o); } },
     importTrack(t){ const o = this._tr(), pts = t.points.slice().sort((a, b) => a[0] - b[0]), id = `gpx-${t.user}-${pts[0][0]}`;
       o[id] = { id, uid: "gpx", user: t.user, startedAt: pts[0][0], endedAt: pts.at(-1)[0], points: pts }; this._trw(o); return Promise.resolve(); },
+    // 物（デモ）
+    _ob(){ try { return JSON.parse(localStorage.getItem(prefix + "-objects") || "[]"); } catch { return []; } },
+    _obw(a){ try { localStorage.setItem(prefix + "-objects", JSON.stringify(a)); } catch {} },
+    saveObjGpx(items){ const m = new Map(items.map(i => [i.id, i])); this._obw(this._ob().map(x => m.has(x.id) ? { ...x, ...m.get(x.id) } : x)); return Promise.resolve(); },
+    addObject(o){ const id = newId(); this._obw([...this._ob(), { ...o, id, uid, serverTime: Date.now() }]); return id; },
+    removeObject(id){ this._obw(this._ob().filter(x => x.id !== id)); return Promise.resolve(); },
+    updateObject(id, d){ this._obw(this._ob().map(x => x.id === id ? { ...x, ...d } : x)); return Promise.resolve(); },
+    fetchMyObjects(since){ return Promise.resolve(this._ob().filter(x => x.uid === uid && x.clientTime >= since).sort((a, b) => b.clientTime - a.clientTime)); },
+    fetchObjects(from, to){ return Promise.resolve(this._ob().filter(x => x.clientTime >= from && x.clientTime <= to)); },
     fetchTracks(from, to){ return Promise.resolve(Object.values(this._tr()).filter(x => x.startedAt <= to && (x.endedAt ?? Date.now()) >= from)); },
   };
 }
@@ -504,8 +735,28 @@ function cloudStore(){
       q = tq().slice(1); setTq(q);
     }
   }
+  // 物の送信待ち
+  const OQ = "fl-objq";
+  const oq = () => { try { return JSON.parse(ls.get(OQ, "[]")); } catch { return []; } };
+  const setOq = a => ls.set(OQ, JSON.stringify(a));
+  async function flushObjects(){
+    for (const o of oq()) {
+      try { await api("/api/objects", { method: "POST", body: JSON.stringify(o) }); setOq(oq().filter(x => x.id !== o.id)); }
+      catch (e) { if (e.code === 400) { setOq(oq().filter(x => x.id !== o.id)); toast("保存できない物の記録がありました（" + e.message + "）"); } else break; }
+    }
+  }
+  // 編集の送信待ち（電波がなくても、つながったら送る）
+  const EQ = "fl-editq";
+  const eq = () => { try { return JSON.parse(ls.get(EQ, "[]")); } catch { return []; } };
+  const setEq = a => ls.set(EQ, JSON.stringify(a));
+  async function flushEdits(){
+    for (const e of eq()) {
+      try { const res = await api(e.path, { method: "PUT", body: JSON.stringify(e.body) }); if (res.record) recs.set(res.record.id, res.record); setEq(eq().filter(x => x.key !== e.key)); }
+      catch (err) { if (err.code >= 400 && err.code < 500) { setEq(eq().filter(x => x.key !== e.key)); toast("変更を保存できませんでした（" + err.message + "）"); } else break; }
+    }
+  }
   async function flush(){
-    await flushTracks();
+    await flushTracks(); await flushObjects();
     for (const r of outbox()) {
       try {
         const res = await api("/api/records", { method: "POST", body: JSON.stringify(r) });
@@ -516,6 +767,7 @@ function cloudStore(){
         else break;   // 通信できない → 次の機会に再送
       }
     }
+    await flushEdits();
     emit();
   }
   async function poll(){
@@ -545,12 +797,40 @@ function cloudStore(){
       return [...res.records, ...outbox().filter(r => r.clientTime >= from && r.clientTime <= to && !ids.has(r.id))];
     },
     async saveGpx(items){ await api("/api/records/gpx", { method: "POST", body: JSON.stringify({ items }) }); await poll().catch(() => {}); },
+    async saveObjGpx(items){ await flushObjects().catch(() => {}); await api("/api/objects/gpx", { method: "POST", body: JSON.stringify({ items }) }); },
     async remove(id){
       if (outbox().some(r => r.id === id)) { setOutbox(outbox().filter(r => r.id !== id)); emit(); return; }
       await api(`/api/records/${encodeURIComponent(id)}?uid=${encodeURIComponent(uid)}`, { method: "DELETE" });
       recs.delete(id); emit();
     },
     retry: () => loop(),
+    update(id, d){
+      if (outbox().some(r => r.id === id)) { setOutbox(outbox().map(r => r.id === id ? { ...r, ...d } : r)); emit(); loop(); return Promise.resolve(); }
+      const key = "r:" + id;
+      setEq([...eq().filter(x => x.key !== key), { key, path: `/api/records/${encodeURIComponent(id)}`, body: { ...d, uid } }]);
+      const old = recs.get(id); if (old) recs.set(id, { ...old, ...d, pending: true });
+      emit(); loop(); return Promise.resolve();
+    },
+    updateObject(id, d){
+      if (oq().some(x => x.id === id)) { setOq(oq().map(x => x.id === id ? { ...x, ...d } : x)); loop(); return Promise.resolve(); }
+      const key = "o:" + id;
+      setEq([...eq().filter(x => x.key !== key), { key, path: `/api/objects/${encodeURIComponent(id)}`, body: { ...d, uid } }]);
+      loop(); return Promise.resolve();
+    },
+    addObject(o){ const x = { ...o, id: newId(), uid }; setOq([...oq(), x]); loop(); return x.id; },
+    async removeObject(id){
+      if (oq().some(x => x.id === id)) { setOq(oq().filter(x => x.id !== id)); return; }
+      await api(`/api/objects/${encodeURIComponent(id)}?uid=${encodeURIComponent(uid)}`, { method: "DELETE" });
+    },
+    async fetchMyObjects(since){
+        let got = [];
+      try { await flushObjects(); got = (await api(`/api/objects?from=${Math.floor(since)}&uid=${encodeURIComponent(uid)}`)).objects; } catch {}
+      const ids = new Set(got.map(x => x.id));
+      const ed = Object.fromEntries(eq().filter(e => e.key.startsWith("o:")).map(e => [e.key.slice(2), e.body]));   // 送信待ちの編集を重ねて表示
+      got = got.map(x => ed[x.id] ? { ...x, ...ed[x.id], pending: true } : x);
+      return [...oq().filter(x => x.clientTime >= since && !ids.has(x.id)).map(x => ({ ...x, pending: true })), ...got].sort((a, b) => b.clientTime - a.clientTime);
+    },
+    async fetchObjects(from, to){ return (await api(`/api/objects?from=${Math.floor(from)}&to=${Math.ceil(to)}`)).objects; },
     trackStart(m){ enqueue({ path: "/api/tracks", body: { ...m, uid } }); },
     trackChunk(id, seq, points){ enqueue({ path: `/api/tracks/${id}/chunks`, body: { uid, seq, points } }); },
     trackEnd(id, endedAt){ enqueue({ path: `/api/tracks/${id}/end`, body: { uid, endedAt } }); },
@@ -568,7 +848,7 @@ function renderFields(){
       <div class="chips${key === "group" ? " grp-chips" : ""}" style="--cols:${t.cols}" role="group" aria-label="${t.label}">
         ${t.options.map(([v, sub, icon]) => {
           if (key === "group") return `<button type="button" class="chip g" data-v="${esc(v)}" aria-pressed="false" aria-label="${esc(sub)}" style="--c:${GROUP_COLOR[v]}"><span class="ic" aria-hidden="true">${icon}</span><span>${esc(sub).replace("グループ", "<wbr>グループ")}</span></button>`;
-          return `<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="false">${esc(v)}${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
+          return `<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="false">${esc(key === "age" ? ageLbl(v) : v)}${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
         }).join("")}
       </div>
     </div>`).join("");
@@ -576,8 +856,12 @@ function renderFields(){
     const key = card.dataset.key;
     card.addEventListener("click", e => {
       const b = e.target.closest(".chip"); if (!b) return;
-      state.sel[key] = state.sel[key] === b.dataset.v ? null : b.dataset.v;
+      if (TAGS[key].multi) { const a = state.sel[key], v = b.dataset.v;
+        if (key === "age" && v === "unknown") state.sel[key] = a.includes(v) ? [] : ["unknown"];   // 「不明」は単独
+        else state.sel[key] = a.includes(v) ? a.filter(x => x !== v) : [...a.filter(x => x !== "unknown"), v]; }
+      else state.sel[key] = state.sel[key] === b.dataset.v ? null : b.dataset.v;
       navigator.vibrate?.(8);
+      if (key === "group") enforceWho();
       syncFields();
     });
   });
@@ -585,76 +869,191 @@ function renderFields(){
 function syncFields(){
   $$("#fields .card").forEach(card => {
     const key = card.dataset.key, v = state.sel[key];
-    card.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+    card.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(TAGS[key].multi ? v.includes(b.dataset.v) : b.dataset.v === v)));
     if (key === "group") card.querySelectorAll(".chip").forEach(b => {   // 人数に合わせてアイコンを 1人用／グループ用 に切り替え
       const code = effGroup(b.dataset.v, state.cmin, state.cmax), ic = b.querySelector(".ic");
       if (ic) ic.textContent = grpInfo(code).icon;
     });
     const n = card.querySelector("[data-need]");
-    if (v) { n.className = "val"; n.textContent = "✓ " + optLabel(key, key === "group" ? effGroup(v, state.cmin, state.cmax) : v); } else { n.className = "need"; n.textContent = "未選択"; }
+    const has = TAGS[key].multi ? v.length : v;
+    if (has) { n.className = "val"; n.textContent = "✓ " + (TAGS[key].multi ? AGE_ORDER.filter(x => v.includes(x)).map(ageLbl).join("・") : optLabel(key, key === "group" ? effGroup(v, state.cmin, state.cmax) : v)); }
+    else { n.className = "need"; n.textContent = "未選択"; }
   });
+  renderSugg("who");
   syncSave();
 }
 function syncCount(){
-  const { cmin, cmax } = state;
-  $("#minVal").textContent = cmin; $("#maxVal").textContent = cmax;
-  $("#countLbl").textContent = fmtCount({ countMin: cmin, countMax: cmax });
+  const { cmin, cmax } = state, tally = state.cmode === "tally";
+  $("#oneVal").textContent = tally ? String(cmin) : cntLabel(cmin);
+  $("#cntMode").hidden = !tally;
+  $("#cntOne").hidden = state.crange; $("#cntRange").hidden = !state.crange;
+  $("#rangeTgl").textContent = state.crange ? "1つの数で入力に戻す" : "正確に数えられないとき：範囲で入力";
+  $("#minVal").textContent = cntLabel(cmin); $("#maxVal").textContent = cntLabel(cmax);
+  $("#countLbl").textContent = fmtCount({ countMin: cmin, countMax: cmax, countMode: state.cmode });
   $("#rMin").value = cmin; $("#rMax").value = cmax;
   const p = v => (v - COUNT_MIN) / (COUNT_MAX - COUNT_MIN);
   $("#dualFill").style.left = `calc(14px + ${p(cmin)} * (100% - 28px))`;
   $("#dualFill").style.width = `calc(${p(cmax) - p(cmin)} * (100% - 28px))`;
   $("#rMin").style.zIndex = cmin > COUNT_MAX - 5 ? 3 : 1; $("#rMax").style.zIndex = 2;
-  $$(".step").forEach(b => { const v = b.dataset.k === "min" ? cmin : cmax, d = +b.dataset.d;
-    b.disabled = d < 0 ? v <= COUNT_MIN : v >= COUNT_MAX; });
+  $$(".step[data-k]").forEach(b => { const v = b.dataset.k === "max" ? cmax : cmin, d = +b.dataset.d;
+    b.disabled = d < 0 ? v <= COUNT_MIN : v >= curMax(); });
   if (state.sel.group) syncFields();
 }
-const clampN = v => Math.min(COUNT_MAX, Math.max(COUNT_MIN, v));
+const curMax = () => state.cmode === "tally" ? TALLY_MAX : COUNT_MAX;
+const clampN = v => Math.min(curMax(), Math.max(COUNT_MIN, v));
 function setMin(v){ state.cmin = clampN(v); if (state.cmin > state.cmax) state.cmax = state.cmin; syncCount(); }
 function setMax(v){ state.cmax = clampN(v); if (state.cmax < state.cmin) state.cmin = state.cmax; syncCount(); }
+function setOne(v){ state.cmin = state.cmax = clampN(v); syncCount(); }   // ふだんは人数を1つだけ
+$("#rangeTgl").onclick = () => { state.crange = !state.crange; if (state.cmode === "tally") { state.cmode = ""; state.cmin = Math.min(state.cmin, COUNT_MAX); }
+  state.cmax = state.crange ? Math.max(state.cmin, state.cmax) : state.cmin; syncCount(); };
+// 大人数モード：見ながらタップして数える。決定すると正確な人数（999人まで）が入る
+let tallyN = 0;
+const syncTally = () => { $("#tallyVal").innerHTML = `${tallyN}<small>人</small>`; $("#tallyOk").disabled = tallyN < 1; };
+$("#tallyBtn").onclick = () => { tallyN = state.cmode === "tally" ? state.cmin : 0; syncTally(); $("#tallyDlg").showModal(); };
+$$("#tallyDlg [data-t]").forEach(b => b.addEventListener("click", () => { tallyN = Math.min(TALLY_MAX, Math.max(0, tallyN + +b.dataset.t)); navigator.vibrate?.(10); syncTally(); }));
+$("#tallyReset").onclick = () => { tallyN = 0; syncTally(); };
+$("#tallyCancel").onclick = () => $("#tallyDlg").close();
+$("#tallyOk").onclick = () => { state.cmode = "tally"; state.crange = false; state.cmin = state.cmax = tallyN; $("#tallyDlg").close(); syncCount(); toast(`${tallyN}人で入れました`); };
+function missingPerson(){
+  const m = [];
+  if (!state.edit && !state.obsTime) m.push("観察時刻");
+  if (!state.sel.age.length) m.push("年齢");
+  if (!state.sel.group) m.push("グループ");
+  const v = noteVals();
+  if (!v.who) m.push("誰"); if (!v.place) m.push("どこ"); if (!state.sel.motion.length) m.push("動き");
+  else if (isMoving(state.sel.motion) && !state.sel.direction) m.push("方向");
+  if (!v.action) m.push("何してる"); if (!v.feeling) m.push("感情");
+  return m;
+}
+function missingObject(){
+  const m = [];
+  if (!state.edit && !state.obsTime) m.push("観察時刻");
+  for (const [id, lb] of [["obj-name", "物"], ["obj-place", "どこ"], ["obj-state", "状態"], ["obj-feeling", "感情"]]) if (!cleanWord($("#" + id).value)) m.push(lb);
+  return m;
+}
 function syncSave(){
-  const miss = Object.keys(TAGS).filter(k => !state.sel[k]).map(k => TAGS[k].label);
   const btn = $("#saveBtn");
   if (!store) { btn.disabled = true; $("#saveLbl").innerHTML = '<span class="hint">接続中…</span>'; return; }
   if (!state.user) { btn.disabled = true; $("#saveLbl").innerHTML = '<span class="hint">名前を設定してください</span>'; return; }
+  if (!$("#slot-who")) return;
+  const obj = state.kind === "object", miss = obj ? missingObject() : missingPerson();
   btn.disabled = miss.length > 0;
-  $("#saveLbl").innerHTML = miss.length ? `<span class="hint">${miss.join("・")}を選んでください</span>` : "記録する";
+  $("#saveLbl").innerHTML = miss.length ? `<span class="hint">${miss[0] === "観察時刻" ? "まず上の「今の時刻を記録」を押してください" : "未入力：" + miss.join("・")}</span>`
+    : state.edit ? "変更を保存" : (obj ? "物を記録する" : "記録する");
 }
 
 /* ---------- 定型文（誰・どこ・何してる・感情） ---------- */
 // [キー, 表示名, 説明, 入力例, いつも出す候補]
 const SLOTS = [
-  ["who",     "誰",         "特徴",     "例：ヤンキー",     ["ヤンキー", "欧米人", "警察官"]],
+  ["who",     "誰",         "特徴",     "例：女子高校生",   ["女子高校生", "男子高校生", "女子大学生", "男子大学生", "中学生", "小学生", "会社員", "主婦", "高齢者", "観光客", "外国人"]],
   ["place",   "どこ",       "居る場所", "例：テラスベンチ", []],
   ["action",  "何してる",   "していること", "例：雑談",     []],
-  ["feeling", "自分の感情", "感じたこと", "例：居心地悪い", []],
+  ["feeling", "自分の感情", "毎回自分の言葉で", "例：居心地悪い", []],
 ];
 const cleanWord = s => String(s || "").replace(/[、。,.，．\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
-const noteVals = () => Object.fromEntries(SLOTS.map(([k]) => [k, cleanWord($("#slot-" + k).value)]));
+const noteVals = () => Object.fromEntries(SLOTS.map(([k]) => [k, k === "who" ? whoValue() : cleanWord($("#slot-" + k).value)]));
 function buildNote(){ const v = noteVals(); return SLOTS.some(([k]) => v[k]) ? SLOTS.map(([k]) => v[k]).join("、") : ""; }
 function parseNote(note){
   const parts = String(note || "").split("、");
   return parts.length === 4 ? { who: parts[0], place: parts[1], action: parts[2], feeling: parts[3] } : null;
 }
 let suggCache = {};
+// 「誰」の1段目：自分が最近入力したもの（新しい順）
+const recentWho = () => { try { return JSON.parse(ls.get("fl-recent-who", "[]")); } catch { return []; } };
+function pushRecentWho(w){ if (!w) return; ls.set("fl-recent-who", JSON.stringify([w, ...recentWho().filter(x => x !== w)].slice(0, 10))); }
+// 「誰」は候補から選ぶ。「その他」を選んだときだけ入力欄を出す
+const WHO_OTHER = "その他";
+const whoFixed = () => SLOTS[0][4];
+// グループと合わない「誰」の候補（女の子のグループなら男性の候補は選べない、など）
+const WHO_F = ["女子高校生", "女子大学生", "主婦"], WHO_M = ["男子高校生", "男子大学生"];
+const blockedWho = () => state.sel.group === "GG" ? WHO_M : state.sel.group === "BG" ? WHO_F : [];
+function enforceWho(){
+  const bad = state.whoSel.filter(w => blockedWho().includes(w));
+  if (!bad.length) return;
+  state.whoSel = state.whoSel.filter(w => !bad.includes(w));
+  toast(`グループに合わない「${bad.join("・")}」を外しました`); syncWho();
+}
+// 複数選べる（カップル・家族など）。保存は「女子高校生・男子高校生」のように「・」でつなぐ
+const WHO_SEP = "・";
+function whoValue(){
+  const parts = whoFixed().filter(w => state.whoSel.includes(w));
+  const o = state.whoOther ? cleanWord($("#slot-who")?.value) : "";
+  if (o) parts.push(o);
+  return parts.join(WHO_SEP);
+}
+// 保存されている「誰」を、候補の選択と「その他」の内容に分けて画面に戻す
+function setWhoFrom(v){
+  const parts = String(v || "").split(WHO_SEP).map(x => x.trim()).filter(Boolean);
+  state.whoSel = parts.filter(x => whoFixed().includes(x) && !blockedWho().includes(x));
+  const rest = parts.filter(x => !whoFixed().includes(x));
+  state.whoOther = rest.length > 0; $("#slot-who").value = rest.join(WHO_SEP);
+  syncWho();
+}
+function syncWho(){
+  const inp = $("#slot-who"); if (!inp) return;
+  inp.hidden = !state.whoOther;
+  renderSugg("who"); syncNotePreview(); syncSave();
+}
 function renderSlots(){
-  $("#slots").innerHTML = SLOTS.map(([k, label, sub, ph]) => `
-    <div class="slot"><label for="slot-${k}">${label}<small>${sub}</small></label>
+  const row = ([k, label, sub, ph]) => k === "who" ? `
+    <div class="slot full"><label>${label}<span class="req">必須</span><small>${sub}・複数選択可</small></label>
+      <div class="sugg-lb" style="margin-top:0">最近入力したもの</div><div class="sugg" data-for="who" data-row="recent"></div>
+      <div class="sugg-lb">候補から選ぶ</div><div class="sugg wrap" data-for="who" data-row="fixed"></div>
+      <div class="who-note" id="whoNote" hidden></div>
+      <input id="slot-who" data-k="who" class="other-in" autocomplete="off" enterkeyhint="next" maxlength="100" placeholder="その他：特徴を入力（例：作業着の男性）※選んだ候補と一緒に保存" aria-label="誰（その他）" hidden></div>` : `
+    <div class="slot"><label for="slot-${k}">${label}<span class="req">必須</span><small>${sub}</small></label>
       <input id="slot-${k}" data-k="${k}" autocomplete="off" enterkeyhint="next" maxlength="100" placeholder="${ph}">
-      <div class="sugg" data-for="${k}"></div></div>`).join("");
-  $$("#slots input").forEach(i => i.addEventListener("input", () => { syncNotePreview(); renderSugg(i.dataset.k); }));
+      <div class="sugg" data-for="${k}"></div></div>`;
+  const motion = `<div class="slot full"><label>動き<span class="req">必須</span><small>複数選択可</small></label>
+      <div class="mchips" id="motion" role="group" aria-label="動き">${MOTIONS.map(([v, l]) => `<button type="button" class="mchip" data-m="${v}" aria-pressed="false">${l}</button>`).join("")}</div></div>
+    <div class="slot full" id="dirSlot" hidden><label>方向<span class="req">必須</span><small>移動しているとき</small></label>
+      <div class="mchips dir" id="direction" role="group" aria-label="方向">${DIRECTIONS.map(([v, l]) => `<button type="button" class="mchip" data-dir="${v}" aria-pressed="false">${l}</button>`).join("")}</div></div>`;
+  // 並び：誰 → どこ → 動き → 何してる → 感情
+  $("#slots").innerHTML = SLOTS.map(sl => row(sl) + (sl[0] === "place" ? motion : "")).join("");
+  $$("#slots input").forEach(i => i.addEventListener("input", () => { syncNotePreview(); renderSugg(i.dataset.k); syncSave(); }));
   $("#slots").addEventListener("click", e => {
+    const m = e.target.closest(".mchip");
+    if (m && m.dataset.m) { const a = state.sel.motion, v = m.dataset.m; state.sel.motion = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; syncMotion(); navigator.vibrate?.(6); return; }
+    if (m && m.dataset.dir) { state.sel.direction = state.sel.direction === m.dataset.dir ? null : m.dataset.dir; syncMotion(); navigator.vibrate?.(6); return; }
     const b = e.target.closest(".sg"); if (!b) return;
+    if (b.parentElement.dataset.for === "who") {
+      const w = b.dataset.w, row = b.parentElement.dataset.row;
+      if (row === "recent") setWhoFrom(whoValue() === w ? "" : w);     // 最近の組み合わせをそのまま呼び出す
+      else if (w === WHO_OTHER) {
+        state.whoOther = !state.whoOther; if (!state.whoOther) $("#slot-who").value = "";
+        syncWho(); if (state.whoOther) setTimeout(() => $("#slot-who").focus(), 30);
+      } else { const a = state.whoSel; state.whoSel = a.includes(w) ? a.filter(x => x !== w) : [...a, w]; syncWho(); }
+      navigator.vibrate?.(6); return;
+    }
     const inp = $("#slot-" + b.parentElement.dataset.for);
     inp.value = inp.value === b.dataset.w ? "" : b.dataset.w;
-    navigator.vibrate?.(6); syncNotePreview(); renderSugg(inp.dataset.k);
+    navigator.vibrate?.(6); syncNotePreview(); renderSugg(inp.dataset.k); syncSave();
   });
   SLOTS.forEach(([k]) => renderSugg(k)); syncNotePreview();
 }
+function syncMotion(){
+  $$("#motion .mchip").forEach(b => b.setAttribute("aria-pressed", String(state.sel.motion.includes(b.dataset.m))));
+  const mv = isMoving(state.sel.motion); $("#dirSlot").hidden = !mv; if (!mv) state.sel.direction = null;
+  $$("#direction .mchip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.dir === state.sel.direction)));
+  syncSave();
+}
 function renderSugg(k){
-  const fixed = SLOTS.find(s => s[0] === k)[4], cur = $("#slot-" + k)?.value.trim();
+  const cur = k === "who" ? whoValue() : $("#slot-" + k)?.value.trim();
+  const chips = words => words.map(w => `<button type="button" class="sg${w === cur ? " on" : ""}" data-w="${esc(w)}">${esc(w)}</button>`).join("");
+  if (k === "who") {
+    const rec = recentWho(), r = $('.sugg[data-for="who"][data-row="recent"]'), f = $('.sugg[data-for="who"][data-row="fixed"]');
+    if (r) { r.innerHTML = chips(rec); r.previousElementSibling.hidden = !rec.length; }
+    const bl = blockedWho(), note = $("#whoNote");
+    if (note) { note.hidden = !bl.length; note.textContent = state.sel.group === "GG" ? "※ 女の子のグループなので、男性の候補は選べません" : "※ 男の子のグループなので、女性の候補は選べません"; }
+    if (f) f.innerHTML = whoFixed().map(w => `<button type="button" class="sg${state.whoSel.includes(w) ? " on" : ""}" data-w="${esc(w)}"${bl.includes(w) ? " disabled" : ""}>${esc(w)}</button>`).join("")
+      + `<button type="button" class="sg${state.whoOther ? " on" : ""}" data-w="${WHO_OTHER}">${WHO_OTHER}…</button>`;
+    return;
+  }
+  if (k === "feeling") { const el = $(`.sugg[data-for="${k}"]`); if (el) el.innerHTML = ""; return; }   // 感情は候補を出さない（毎回自分で書く）
+  const fixed = SLOTS.find(s => s[0] === k)[4];
   const words = [...new Set([...fixed, ...(suggCache[k] || [])])].slice(0, 12);
   const el = $(`.sugg[data-for="${k}"]`); if (!el) return;
-  el.innerHTML = words.map(w => `<button type="button" class="sg${w === cur ? " on" : ""}" data-w="${esc(w)}">${esc(w)}</button>`).join("");
+  el.innerHTML = chips(words);
 }
 // みんながよく使う単語を候補にする
 function updateSuggestions(){
@@ -671,12 +1070,35 @@ function syncNotePreview(){
 }
 function clearNote(keepPlace){
   SLOTS.forEach(([k]) => { if (!(keepPlace && k === "place")) $("#slot-" + k).value = ""; });
-  SLOTS.forEach(([k]) => renderSugg(k)); syncNotePreview();
+  state.whoSel = []; state.whoOther = false; $("#slot-who").hidden = true;
+  state.sel.motion = []; state.sel.direction = null; $("#memo").value = ""; syncMotion();
+  SLOTS.forEach(([k]) => renderSugg(k)); syncNotePreview(); syncSave();
 }
 
-/* ---------- clock ---------- */
+/* ---------- 観察時刻（見つけたらまず押す → 内容を入力 → 保存） ---------- */
 function tick(){ const d = new Date();
-  $("#clockT").innerHTML = `${pad(d.getHours())}:${pad(d.getMinutes())}<small>:${pad(d.getSeconds())}</small>`; }
+  $("#clockT").innerHTML = `${pad(d.getHours())}:${pad(d.getMinutes())}<small>:${pad(d.getSeconds())}</small>`;
+  if (state.obsTime && !state.edit) {
+    const s = Math.floor((Date.now() - state.obsTime) / 1000), el = $("#obsAgo");
+    el.textContent = s < 60 ? `${s}秒前` : s < 600 ? `${Math.floor(s / 60)}分${s % 60}秒前` : `${Math.floor(s / 60)}分前（古い時刻です。別の観察なら取り直して）`;
+    el.classList.toggle("old", s >= 600);
+  }
+}
+function syncObs(){
+  const t = state.edit ? state.edit.time : state.obsTime, set = !!t;
+  $("#obsCard").classList.toggle("set", set);
+  $("#obsNow").hidden = set; $("#obsBtn").hidden = set; $("#obsSet").hidden = !set;
+  $("#obsRedo").hidden = !!state.edit;
+  if (set) {
+    $("#obsLb").textContent = state.edit ? "この記録の観察時刻（変わりません）" : "観察時刻";
+    $("#obsT").innerHTML = `${hms(t)}<small>.${msec(t)}</small>`;
+    if (state.edit) { $("#obsAgo").textContent = ymd(t); $("#obsAgo").classList.remove("old"); }
+  }
+  tick(); syncSave();
+}
+function markTime(){ state.obsTime = Date.now(); navigator.vibrate?.(15); syncObs(); }
+$("#obsBtn").onclick = markTime;
+$("#obsRedo").onclick = markTime;
 
 /* ---------- ルートヒストリーを開く ---------- */
 // iPhone：App Storeのページ（インストール済みなら「開く」ボタンからアプリへ）
@@ -691,18 +1113,142 @@ $("#trkBtn").onclick = () => {
 };
 
 /* ---------- save ---------- */
+// 入力欄の内容（新規・編集で共通）
+function personData(){
+  return { age: AGE_ORDER.filter(x => state.sel.age.includes(x)).join("|"), group: effGroup(state.sel.group, state.cmin, state.cmax),
+    countMin: state.cmin, countMax: state.cmax, countMode: state.cmode, note: buildNote(), motion: MOTIONS.map(m => m[0]).filter(x => state.sel.motion.includes(x)).join("|"),
+    direction: isMoving(state.sel.motion) ? state.sel.direction : "", memo: $("#memo").value.trim() };
+}
+function resetPerson(keepPlace){
+  state.sel = { age: [], group: null, motion: [], direction: null }; state.cmin = 1; state.cmax = 1; state.crange = false; state.cmode = "";
+  clearNote(keepPlace); syncFields(); syncCount();
+}
 function save(){
   if ($("#saveBtn").disabled) return;
-  const now = Date.now();
-  const rec = { user: state.user, age: state.sel.age, group: effGroup(state.sel.group, state.cmin, state.cmax), countMin: state.cmin, countMax: state.cmax,
-    note: buildNote(), clientTime: now, clientISO: localISO(now), tzOffsetMin: -new Date(now).getTimezoneOffset() };
+  if (state.edit) return saveEdit();
+  if (state.kind === "object") return saveObject();
+  const t = state.obsTime, who = whoValue();   // 保存時には時刻を上書きしない
+  const rec = { user: state.user, ...personData(), clientTime: t, clientISO: localISO(t), tzOffsetMin: -new Date(t).getTimezoneOffset() };
   const id = store.add(rec);
+  pushRecentWho(who);
   navigator.vibrate?.([12, 40, 12]);
-  state.sel = { age: null, group: null }; state.cmin = 1; state.cmax = 1;
-  clearNote($("#keepNote").checked);
-  syncFields(); syncCount();
+  resetPerson($("#keepNote").checked);
+  state.obsTime = null; syncObs();   // 次の観察では新しく時刻を記録
   window.scrollTo({ top: 0, behavior: "smooth" });
-  toast(`記録しました　${hms(now)}.${msec(now)}`, () => store.remove(id).then(() => toast("取り消しました")));
+  toast(`記録しました　観察時刻 ${hms(t)}`, () => store.remove(id).then(() => toast("取り消しました")));
+}
+
+/* ---------- 記録の編集 ---------- */
+const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+function startEdit(kind, item){
+  if (state.obsTime && !confirm("確定した観察時刻と入力中の内容は消えます。編集を始めますか？")) return;
+  state.obsTime = null;
+  state.edit = { kind, id: item.id, time: item.clientTime, from: state.view };
+  go("input"); setKind(kind, null, true);
+  if (kind === "person") {
+    const p = parseNote(item.note);
+    state.sel.age = String(item.age || "").split("|").filter(x => AGE_ORDER.includes(x));
+    state.sel.group = SOLO_INFO[item.group]?.from || item.group;
+    state.cmode = item.countMode === "tally" ? "tally" : "";
+    state.cmin = item.countMin; state.cmax = item.countMax; state.crange = !state.cmode && item.countMin !== item.countMax;
+    SLOTS.forEach(([k]) => $("#slot-" + k).value = p ? p[k] : "");
+    setWhoFrom(p ? p.who : "");
+    state.sel.motion = motionsOf(item.motion).filter(x => MOTIONS.some(m => m[0] === x));
+    state.sel.direction = item.direction || null;
+    $("#memo").value = !p && item.note ? item.note + (item.memo ? " / " + item.memo : "") : (item.memo || "");   // 定型文になっていない古い記録はメモへ
+    syncFields(); syncCount(); syncMotion(); SLOTS.forEach(([k]) => renderSugg(k)); syncNotePreview();
+  } else {
+    $("#obj-name").value = item.name || ""; $("#obj-place").value = item.place || ""; $("#obj-state").value = item.state || "";
+    $("#obj-feeling").value = item.feeling || ""; $("#obj-memo").value = item.memo || ""; state.oqty = item.qty || 1; syncQty();
+  }
+  $("#editTxt").textContent = `${kind === "person" ? "人" : "物"}の記録を編集中（${hms(item.clientTime)}）`;
+  $("#editBar").hidden = false; syncObs();
+  window.scrollTo({ top: 0 });
+}
+function endEdit(){
+  const e = state.edit; if (!e) return;
+  state.edit = null; $("#editBar").hidden = true;
+  if (e.kind === "person") resetPerson(false); else clearObject(false);
+  syncObs();
+  return e;
+}
+$("#editCancel").onclick = () => { const e = endEdit(); if (e?.from === "feed") go("feed"); };
+async function saveEdit(){
+  const e = state.edit;
+  try {
+    if (e.kind === "person") { pushRecentWho(whoValue()); await store.update(e.id, personData()); }
+    else await store.updateObject(e.id, objectData());
+  } catch (err) { toast("変更を保存できませんでした"); return; }
+  navigator.vibrate?.([12, 40, 12]);
+  endEdit(); toast("変更を保存しました");
+  if (e.kind === "object") loadObjects(); else if (e.from === "feed") go("feed");
+}
+
+/* ---------- 物の記録 ---------- */
+function syncQty(){ $("#qtyVal").textContent = cntLabel(state.oqty);
+  $$(".step[data-q]").forEach(b => b.disabled = +b.dataset.q < 0 ? state.oqty <= COUNT_MIN : state.oqty >= COUNT_MAX); }
+$$(".step[data-q]").forEach(b => b.addEventListener("click", () => { state.oqty = Math.min(COUNT_MAX, Math.max(COUNT_MIN, state.oqty + +b.dataset.q)); syncQty(); }));
+$$("#pane-object input[data-ok]").forEach(i => i.addEventListener("input", syncSave));
+function clearObject(keepPlace){
+  for (const id of ["obj-name", "obj-state", "obj-feeling", "obj-memo"]) $("#" + id).value = "";
+  if (!keepPlace) $("#obj-place").value = "";
+  state.oqty = 1; syncQty(); syncSave();
+}
+$("#objClear").onclick = () => { clearObject(false); $("#obj-name").focus(); };
+$("#objKeep").checked = ls.get("fl-okeep", "1") === "1";
+$("#objKeep").onchange = e => ls.set("fl-okeep", e.target.checked ? "1" : "0");
+const objectData = () => ({ name: cleanWord($("#obj-name").value), qty: state.oqty, place: cleanWord($("#obj-place").value),
+  state: cleanWord($("#obj-state").value), feeling: cleanWord($("#obj-feeling").value), memo: $("#obj-memo").value.trim() });
+function saveObject(){
+  const t = state.obsTime;
+  const o = { user: state.user, ...objectData(), clientTime: t, clientISO: localISO(t), tzOffsetMin: -new Date(t).getTimezoneOffset() };
+  const id = store.addObject(o);
+  navigator.vibrate?.([12, 40, 12]);
+  clearObject($("#objKeep").checked); loadObjects();
+  state.obsTime = null; syncObs();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  toast(`物を記録しました　観察時刻 ${hms(t)}`, () => store.removeObject(id).then(() => { toast("取り消しました"); loadObjects(); }));
+}
+async function loadObjects(){
+  try { state.objects = await store.fetchMyObjects(startOfToday()); } catch {}
+  const a = state.objects;
+  $("#objList").innerHTML = a.length ? `<ul class="olist">${a.map(o => `<li><div class="ot num">${hms(o.clientTime).slice(0, 5)}</div>
+      <div class="ob"><b>${esc(o.name)}</b> ×${cntLabel(o.qty)}<br>${esc(o.place)}・${esc(o.state)}・${esc(o.feeling)}${o.memo ? `<br><span>📝 ${esc(o.memo)}</span>` : ""}${o.pending ? '<br><span>送信待ち</span>' : ""}</div>
+      <div class="o-acts"><button class="ed" data-oedit="${o.id}" type="button" aria-label="この物の記録を編集">${ICON_EDIT}</button><button class="del" data-odel="${o.id}" type="button" aria-label="この物の記録を削除">${ICON_DEL}</button></div></li>`).join("")}</ul>`
+    : `<div class="empty" style="padding:20px 8px">まだ物の記録はありません</div>`;
+}
+$("#objList").addEventListener("click", e => {
+  const ed = e.target.closest("[data-oedit]");
+  if (ed) { const o = state.objects.find(x => x.id === ed.dataset.oedit); if (o) startEdit("object", o); return; }
+  const b = e.target.closest("[data-odel]"); if (!b) return;
+  const o = state.objects.find(x => x.id === b.dataset.odel);
+  if (o && confirm(`${hms(o.clientTime)}「${o.name}」の記録を削除しますか？`)) store.removeObject(o.id).then(() => { toast("削除しました"); loadObjects(); });
+});
+
+/* ---------- 人／物の切り替え（タップ・左右スワイプ） ---------- */
+function setKind(k, dir, force){
+  if (state.edit && !force && k !== state.edit.kind) { toast("編集中は切り替えられません"); return; }
+  state.kind = k; ls.set("fl-kind", k);
+  $$("#kindSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === k));
+  for (const [id, kk] of [["pane-person", "person"], ["pane-object", "object"]]) {
+    const el = $("#" + id); el.classList.toggle("on", kk === k); el.classList.remove("from-l", "from-r");
+    if (kk === k && dir) { void el.offsetWidth; el.classList.add(dir); }
+  }
+  if (k === "object" && store) loadObjects();
+  syncSave();
+}
+$("#kindSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.v !== state.kind) setKind(b.dataset.v, b.dataset.v === "object" ? "from-r" : "from-l"); });
+{ let sx = 0, sy = 0, ok = false;
+  $("#view-input").addEventListener("touchstart", e => {
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY;
+    ok = !e.target.closest("input, textarea, .dual, .sugg, .seg");   // 入力欄・スライダー・横スクロールの上では切り替えない
+  }, { passive: true });
+  $("#view-input").addEventListener("touchend", e => {
+    if (!ok) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    if (dx < 0 && state.kind === "person") setKind("object", "from-r");
+    else if (dx > 0 && state.kind === "object") setKind("person", "from-l");
+  }, { passive: true });
 }
 
 /* ---------- toast / banner ---------- */
@@ -751,18 +1297,20 @@ function renderFeed(){
       <div class="rec-body">
         <div class="tags">
           <span class="tag grp" style="--c:${GROUP_COLOR[r.group] || "var(--g-Q)"}">${grpTag(r.group)}</span>
-          <span class="tag num">${esc(r.age)}</span>
+          <span class="tag num">${esc(ageText(r.age))}</span>${r.motion ? `<span class="tag">${esc(motionText(r))}</span>` : ""}
           <span class="tag cnt num">${fmtCount(r)}</span>
         </div>
-        ${r.note ? `<p class="note">${esc(r.note)}</p>` : ""}
+        ${r.note ? `<p class="note">${esc(r.note)}</p>` : ""}${r.memo ? `<p class="note" style="color:var(--muted)">📝 ${esc(r.memo)}</p>` : ""}
         <div class="meta"><span>${esc(r.user)}</span>${r.lat != null ? `<span>端末位置 ±${r.acc ?? "?"}m</span>` : ""}${gx ? '<span class="ok">GPX照合済</span>' : ""}${r.pending ? '<span class="pend">送信待ち</span>' : ""}</div>
       </div>
-      ${r.uid === state.uid ? `<button class="del" data-del="${r.id}" type="button" aria-label="この記録を削除">${ICON_DEL}</button>` : ""}
+      ${r.uid === state.uid ? `<div class="rec-acts"><button class="ed" data-edit="${r.id}" type="button" aria-label="この記録を編集">${ICON_EDIT}</button><button class="del" data-del="${r.id}" type="button" aria-label="この記録を削除">${ICON_DEL}</button></div>` : ""}
     </li>`;
   }
   $("#feedWrap").innerHTML = html + "</ul>";
 }
 $("#feedWrap").addEventListener("click", e => {
+  const ed = e.target.closest("[data-edit]");
+  if (ed) { const r = state.records.find(x => x.id === ed.dataset.edit); if (r) startEdit("person", r); return; }
   const b = e.target.closest("[data-del]"); if (!b) return;
   const r = state.records.find(x => x.id === b.dataset.del);
   if (r && confirm(`${hms(r.clientTime)} の記録を削除しますか？`)) store.remove(r.id).then(() => toast("削除しました"));
@@ -811,7 +1359,7 @@ function renderMap(fit){
     const p = posOf(r); if (!p) continue;
     const col = cssVar(GROUP_COLOR[r.group] || "var(--g-Q)");
     L.circleMarker([p.lat, p.lng], { radius: 6 + Math.min(r.countMax || 1, 30) / 3, color: "#fff", weight: 2, fillColor: col, fillOpacity: .9 })
-      .bindPopup(`<b>${hms(r.clientTime)}</b>.${msec(r.clientTime)}　${esc(r.user)}<br>${esc(grpText(r.group))}・${esc(r.age)}・${fmtCount(r)}${r.note ? `<br>${esc(r.note)}` : ""}<br><span style="color:#888">位置：${p.src}</span>`)
+      .bindPopup(`<b>${hms(r.clientTime)}</b>.${msec(r.clientTime)}　${esc(r.user)}<br>${esc(grpText(r.group))}・${esc(ageText(r.age))}・${fmtCount(r)}${r.motion ? "・" + esc(motionText(r)) : ""}${r.note ? `<br>${esc(r.note)}` : ""}<br><span style="color:#888">位置：${p.src}</span>`)
       .addTo(markerLayer);
     pts.push([p.lat, p.lng]);
   }
@@ -867,8 +1415,8 @@ function locate(pts, T, gap){
   return c && Math.abs(c.t - T) <= gap ? { lat: c.lat, lng: c.lng, diff: Math.abs(c.t - T) / 1000, interp: false } : null;
 }
 $("#matchBtn").addEventListener("click", async () => {
-  const gap = +$("#maxGap").value * 1000, out = [];
-  $("#matchBtn").disabled = true; state.matches.clear();
+  const gap = 60000, out = [];   // 許容する時間差は1分に固定
+  $("#matchBtn").disabled = true; state.matches.clear(); state.omatches = new Map();
   for (const g of state.gpx.filter(g => g.user)) {
     const from = g.pts[0].t - gap, to = g.pts[g.pts.length - 1].t + gap;
     const recs = (await store.fetchRange(from, to)).filter(r => r.user === g.user);
@@ -878,8 +1426,15 @@ $("#matchBtn").addEventListener("click", async () => {
       ok++; diffSum += m.diff;
       state.matches.set(r.id, { gpxLat: +m.lat.toFixed(7), gpxLng: +m.lng.toFixed(7), gpxDiffSec: +m.diff.toFixed(1), gpxInterp: m.interp, gpxFile: g.name, _rec: r });
     }
-    out.push(recs.length
-      ? `<div class="${ok ? "" : "bad"}">${esc(g.name)} → ${esc(g.user)}：${recs.length}件中 ${ok}件を照合${ok ? `（平均の時間差 ${(diffSum / ok).toFixed(1)}秒）` : ""}</div>`
+    // 物の記録も、観察時刻からGPXの位置を求める
+    const objs = (await store.fetchObjects(from, to).catch(() => [])).filter(o => o.user === g.user);
+    let ook = 0;
+    for (const o of objs) {
+      const m = locate(g.pts, o.clientTime, gap); if (!m) continue;
+      ook++; state.omatches.set(o.id, { id: o.id, gpxLat: +m.lat.toFixed(7), gpxLng: +m.lng.toFixed(7), gpxDiffSec: +m.diff.toFixed(1), gpxFile: g.name });
+    }
+    out.push(recs.length + objs.length
+      ? `<div class="${ok + ook ? "" : "bad"}">${esc(g.name)} → ${esc(g.user)}：人 ${recs.length}件中 ${ok}件・物 ${objs.length}件中 ${ook}件を照合${ok ? `（人の平均時間差 ${(diffSum / ok).toFixed(1)}秒）` : ""}</div>`
       : `<div class="bad">${esc(g.name)} → ${esc(g.user)}：この時間帯の記録がありません</div>`);
   }
   $("#matchResult").innerHTML = out.join(""); $("#shareMatch").hidden = state.matches.size === 0 && !state.gpx.some(g => g.user);
@@ -889,24 +1444,36 @@ $("#shareMatch").addEventListener("click", async () => {
   const b = $("#shareMatch"); b.disabled = true;
   try {
     await store.saveGpx([...state.matches].map(([id, m]) => { const { _rec, ...p } = m; return { id, ...p }; }));
+    const oitems = [...(state.omatches?.values() || [])];
+    if (oitems.length) await store.saveObjGpx(oitems);
     const gs = state.gpx.filter(g => g.user && g.pts.length > 1);
     for (const g of gs) await store.importTrack({ user: g.user, file: g.name, points: g.pts.map(p => [p.t, p.lat, p.lng]) });
-    toast(`${state.matches.size}件の位置と、軌跡${gs.length}本を保存しました`); b.hidden = true; loadTracks(false);
+    toast(`人${state.matches.size}件・物${oitems.length}件の位置と、軌跡${gs.length}本を保存しました`); b.hidden = true; loadTracks(false);
   } catch (e) { console.error(e); toast("保存に失敗しました"); }
   b.disabled = false;
 });
 
-/* ---------- CSV ---------- */
+/* ---------- CSV（人と物は別ファイル） ---------- */
+const csvq = v => { const s = v == null ? "" : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function downloadCSV(name, cols, rows){
+  const blob = new Blob(["\ufeff" + [cols.join(","), ...rows.map(r => r.map(csvq).join(","))].join("\r\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const AGE_COLS = ["age_u15", "age_15_18", "age_19_22", "age_23_34", "age_35_64", "age_65p", "age_unknown"];
+const MOTION_COLS = MOTIONS.map(m => "motion_" + m[0]);
 $("#csvBtn").addEventListener("click", async () => {
   const all = (await store.fetchRange(0, Date.now() + 864e5)).sort((a, b) => a.clientTime - b.clientTime);
-  const cols = ["id","user","datetime_local","epoch_ms","age","group","gender","count_min","count_max","note","who","place","action","feeling","device_lat","device_lng","device_acc_m","gpx_lat","gpx_lng","gpx_diff_sec","gpx_file","server_time"];
-  const q = v => { const s = v == null ? "" : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const rows = all.map(r => { const m = state.matches.get(r.id) || r;
-    return [r.id, r.user, localISO(r.clientTime), r.clientTime, r.age, r.group, r.gender, r.countMin, r.countMax, r.note, ...(() => { const p = parseNote(r.note) || {}; return [p.who, p.place, p.action, p.feeling]; })(), r.lat, r.lng, r.acc,
-      m.gpxLat, m.gpxLng, m.gpxDiffSec, m.gpxFile, r.serverTime ? localISO(r.serverTime) : ""].map(q).join(","); });
-  const blob = new Blob(["﻿" + [cols.join(","), ...rows].join("\r\n")], { type: "text/csv" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-  a.download = `observations_${dayKey(Date.now())}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const cols = ["id","user","datetime_local","epoch_ms","age",...AGE_COLS,"group","gender","count_min","count_max","count_over30","count_mode","note","who","place","motion",...MOTION_COLS,"direction","action","feeling","memo","gpx_lat","gpx_lng","gpx_diff_sec","gpx_file","server_time"];
+  downloadCSV(`observations_people_${dayKey(Date.now())}.csv`, cols, all.map(r => { const m = state.matches.get(r.id) || r, p = parseNote(r.note) || {}, ages = String(r.age || "").split("|");
+    return [r.id, r.user, localISO(r.clientTime), r.clientTime, r.age, ...AGE_ORDER.map(x => ages.includes(x) ? 1 : 0), r.group, r.gender, r.countMin, r.countMax, r.countMax >= 31 ? 1 : 0, r.countMode || "",
+      r.note, p.who, p.place, r.motion, ...MOTIONS.map(([x]) => motionsOf(r.motion).includes(x) ? 1 : 0), r.direction, p.action, p.feeling, r.memo, m.gpxLat, m.gpxLng, m.gpxDiffSec, m.gpxFile, r.serverTime ? localISO(r.serverTime) : ""]; }));
+  toast(`${all.length}件を書き出しました`);
+});
+$("#csvObjBtn").addEventListener("click", async () => {
+  const all = (await store.fetchObjects(0, Date.now() + 864e5)).sort((a, b) => a.clientTime - b.clientTime);
+  const cols = ["id","user","datetime_local","epoch_ms","object","qty","qty_over30","place","state","feeling","memo","gpx_lat","gpx_lng","gpx_diff_sec","gpx_file","server_time"];
+  downloadCSV(`observations_objects_${dayKey(Date.now())}.csv`, cols, all.map(o => [o.id, o.user, localISO(o.clientTime), o.clientTime, o.name, o.qty, o.qty >= 31 ? 1 : 0,
+    o.place, o.state, o.feeling, o.memo, o.gpxLat, o.gpxLng, o.gpxDiffSec, o.gpxFile, o.serverTime ? localISO(o.serverTime) : ""]));
   toast(`${all.length}件を書き出しました`);
 });
 
@@ -940,9 +1507,10 @@ $("#nameInput").addEventListener("input", () => { if (nameConfirm) resetNameWarn
 $("#nameForm").addEventListener("submit", async e => {
   e.preventDefault();
   const v = $("#nameInput").value.trim(); if (!v) return;
-  const accept = () => { state.user = v; ls.set("fl-user", v); syncUser(); $("#nameDlg").close(); store?.retry?.(); };
+  const accept = () => { const first = !state.user; state.user = v; ls.set("fl-user", v); syncUser(); $("#nameDlg").close(); store?.retry?.();
+    if (first && !ls.get("fl-tut-done")) setTimeout(startTutorial, 300); };   // はじめての人にはチュートリアル
   // 名前が変わっていない・デモ・2回目の確認済みならそのまま
-  if (v === state.user || DEMO || nameConfirm === v) return accept();
+  if (v === state.user || DEMO || state.practice || nameConfirm === v) return accept();
   $("#nameBtn").disabled = true;
   try {
     const r = await fetch(`/api/names?name=${encodeURIComponent(v)}&uid=${encodeURIComponent(store?.uid || "")}`);
@@ -961,9 +1529,9 @@ $("#userChip").addEventListener("click", askName);
 
 /* ---------- wiring ---------- */
 // −/＋：タップで1ずつ、長押しで連続
-$$(".step").forEach(b => {
+$$(".step[data-k]").forEach(b => {
   let t1, t2;
-  const fire = () => { const d = +b.dataset.d; b.dataset.k === "min" ? setMin(state.cmin + d) : setMax(state.cmax + d); };
+  const fire = () => { const d = +b.dataset.d, k = b.dataset.k; k === "one" ? setOne(state.cmin + d) : k === "min" ? setMin(state.cmin + d) : setMax(state.cmax + d); };
   const stop = () => { clearTimeout(t1); clearInterval(t2); };
   b.addEventListener("pointerdown", e => { if (b.disabled) return; e.preventDefault(); fire(); navigator.vibrate?.(6); t1 = setTimeout(() => t2 = setInterval(() => { fire(); if (b.disabled) stop(); }, 90), 400); });
   ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, stop));
@@ -972,7 +1540,7 @@ $$(".step").forEach(b => {
 });
 $("#rMin").oninput = e => setMin(+e.target.value);
 $("#rMax").oninput = e => setMax(+e.target.value);
-$("#noteClear").onclick = () => { clearNote(false); $("#slot-who").focus(); };
+$("#noteClear").onclick = () => clearNote(false);
 $("#keepNote").checked = ls.get("fl-keep", "1") === "1";
 $("#keepNote").onchange = e => ls.set("fl-keep", e.target.checked ? "1" : "0");
 $("#saveBtn").onclick = save;
@@ -986,15 +1554,91 @@ function syncNet(){ const on = navigator.onLine && state.connected; $("#net").cl
 addEventListener("online", syncNet);
 $("#net").addEventListener("click", () => store?.retry?.()); addEventListener("offline", syncNet);
 
+/* ---------- 練習モード（本番データに残さない） ---------- */
+const makeStore = () => state.practice ? demoStore("fl-practice") : DEMO ? demoStore() : cloudStore();
+function syncMode(){
+  document.body.classList.toggle("practice", state.practice);
+  $("#modePill").hidden = !state.practice; $("#practiceBar").hidden = !state.practice;
+  $("#mModeLbl").textContent = state.practice ? "本番モードに切り替える" : "練習モードにする";
+  $("#mClear").hidden = !state.practice;
+}
+function setPractice(on, quiet){
+  if (state.practice === on) return;
+  if (state.edit) endEdit();
+  state.practice = on; ls.set("fl-practice", on ? "1" : "0");
+  state.obsTime = null; syncObs();
+  unsub?.(); unsub = null;
+  store = makeStore(); state.uid = store.uid; state.records = []; state.matches.clear();
+  subscribe(); setKind(state.kind, null, true); syncMode(); syncSave();
+  if (state.view === "map") loadTracks(true);
+  if (!quiet) toast(on ? "練習モードにしました（本番データに残りません）" : "本番モードにしました。ここからの記録はみんなと共有されます");
+}
+$("#practiceOff").onclick = () => setPractice(false);
+$("#modePill").onclick = () => $("#menuDlg").showModal();
+$("#menuBtn").onclick = () => { syncMode(); $("#menuDlg").showModal(); };
+$("#mClose").onclick = () => $("#menuDlg").close();
+$("#mMode").onclick = () => { $("#menuDlg").close(); setPractice(!state.practice); };
+$("#mTut").onclick = () => { $("#menuDlg").close(); go("input"); startTutorial(); };
+$("#mName").onclick = () => { $("#menuDlg").close(); askName(); };
+$("#mClear").onclick = () => { if (!state.practice || !confirm("このスマホの練習データをすべて消しますか？（本番のデータは消えません）")) return;
+  store.clearAll?.(); $("#menuDlg").close(); loadObjects?.(); toast("練習データを消しました"); };
+
+/* ---------- チュートリアル ---------- */
+const TUT = [
+  [null, "ゼミ観測ログへようこそ", "今は「練習モード」です。ここで記録したものはこのスマホの中だけに保存され、本番のデータには残りません。操作に慣れるまで自由に試してください。"],
+  ["#obsBtn", "① 見つけたら、まずここ", "人や物を見つけた瞬間に押すと「観察時刻」が確定します。この時刻とルートヒストリーの軌跡で、記録した場所が決まります。入力に時間がかかっても大丈夫です。"],
+  ["#trkCard", "ルートヒストリー", "観測を始めるときに「開く」からルートヒストリーで記録を開始。終わったらGPXを書き出して提出します。"],
+  ["#kindSeg", "② 人か物かを選ぶ", "人の記録と物の記録を切り替えます。画面を左右にスワイプしても切り替わります。"],
+  ["#fields", "③ 年齢・グループ", "年齢は複数選べます（親子なら -15 と 35-64）。見た目で分からなければ「不明」。グループは人数に合わせて1人用・グループ用が自動で決まります。"],
+  ["#cntCard", "④ 人数", "ふだんは −／＋ で1つの数。正確に数えられないときは「範囲で入力」。飲み会帰りなどの大人数は「大人数モード」で、見ながら＋1・＋5・＋10とタップして数えます。"],
+  ["#slots", "⑤ 誰・どこ・動き・何してる・感情", "「誰」は候補から選びます（カップルなら2つ選ぶ）。グループと合わない候補は選べません。「感情」は候補を出さないので、毎回自分の言葉で書いてください。"],
+  ["#saveBtn", "⑥ 記録する", "足りない項目があると、ボタンに「未入力：〇〇」と出ます。記録した直後は「取り消す」で取り消せます。"],
+  [".tabbar", "記録・地図", "「記録」タブで全員の記録を見られます。自分の記録は鉛筆マークで編集、ゴミ箱で削除できます。"],
+  ["#menuBtn", "メニュー", "使い方のマニュアル、このチュートリアル、練習モードと本番モードの切り替えは、ここから開けます。"],
+  [null, "準備ができたら本番へ", "まずは練習で1件記録してみましょう。慣れたら、画面上の「本番に切り替え」かメニューから本番モードにしてください。"],
+];
+let tutI = 0;
+function startTutorial(){
+  if (!state.practice && !state.user) return;
+  tutI = 0; $("#tut").hidden = false; document.body.style.overflow = "hidden"; showTut();
+}
+function endTutorial(){ $("#tut").hidden = true; document.body.style.overflow = ""; ls.set("fl-tut-done", "1"); }
+function showTut(){
+  const [sel, title, text] = TUT[tutI], last = tutI === TUT.length - 1, hl = $("#tutHl"), card = $("#tutCard");
+  $("#tutStep").textContent = `${tutI + 1} / ${TUT.length}`; $("#tutTitle").textContent = title; $("#tutText").textContent = text;
+  $("#tutPrev").hidden = tutI === 0; $("#tutSkip").hidden = last;
+  $("#tutNext").textContent = last ? (state.practice ? "練習を始める" : "はじめる") : "次へ";
+  const el = sel && $(sel);
+  const place = () => {
+    if (!el) { hl.className = "tut-hl none"; hl.removeAttribute("style"); card.style.top = "50%"; card.style.bottom = ""; card.style.transform = "translateY(-50%)"; return; }
+    const r = el.getBoundingClientRect(), m = 6;
+    hl.className = "tut-hl"; Object.assign(hl.style, { left: r.left - m + "px", top: r.top - m + "px", width: r.width + m * 2 + "px", height: r.height + m * 2 + "px" });
+    card.style.transform = "";
+    if (r.top + r.height / 2 > innerHeight / 2) { card.style.top = Math.max(12, r.top - m - 12 - card.offsetHeight) + "px"; card.style.bottom = ""; }
+    else { card.style.top = Math.min(innerHeight - card.offsetHeight - 12, r.bottom + m + 12) + "px"; card.style.bottom = ""; }
+  };
+  if (el && getComputedStyle(el).position !== "fixed" && !el.closest(".tabbar, .savebar, header")) el.scrollIntoView({ block: "center", behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
+  requestAnimationFrame(() => requestAnimationFrame(place));
+}
+$("#tutNext").onclick = () => { if (tutI < TUT.length - 1) { tutI++; showTut(); } else { endTutorial(); window.scrollTo({ top: 0 }); } };
+$("#tutPrev").onclick = () => { if (tutI > 0) { tutI--; showTut(); } };
+$("#tutSkip").onclick = endTutorial;
+addEventListener("resize", () => { if (!$("#tut").hidden) showTut(); });
+
 /* ---------- boot ---------- */
-renderFields(); renderSlots(); renderGroupFilter(); renderLegend(); syncCount(); syncFields(); syncUser(); syncNet();
+renderFields(); renderSlots(); syncQty(); renderGroupFilter(); renderLegend(); syncCount(); syncFields(); syncMotion(); syncUser(); syncNet(); syncObs();
 tick(); setInterval(tick, 250);
+// はじめて開いた人は練習モードから（チュートリアルは名前を決めた後に出る）
+if (!state.user && ls.get("fl-practice") == null) { state.practice = true; ls.set("fl-practice", "1"); }
+syncMode();
 if (!state.user) askName();
+else if (!ls.get("fl-news-1208")) { ls.set("fl-news-1208", "1"); setTimeout(() => toast("新機能：練習モード・使い方・大人数モード（右上のメニューから）"), 1200); }
 $("#demoPill").hidden = !DEMO;
 if (DEMO) banner("デモモード：データはこの端末の中だけに保存されます。Cloudflareに公開するとみんなで共有できます。");
 try {
-  store = DEMO ? demoStore() : cloudStore();
+  store = makeStore();
   state.uid = store.uid; syncSave(); subscribe();
+  setKind(state.kind, null);
 } catch (e) {
   console.error(e); banner("サーバーに接続できませんでした。電波の良い場所でページを再読み込みしてください。（" + (e.code || e.message) + "）");
 }

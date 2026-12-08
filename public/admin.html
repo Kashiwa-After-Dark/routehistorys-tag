@@ -99,6 +99,7 @@ tbody tr:hover{background:var(--surface-2)}
 .tbl-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #map{height:420px;border-radius:12px;border:1px solid var(--line);background:var(--grid);z-index:1}
 .more{margin-top:10px;text-align:center}
+.btn[hidden]{display:none}
 .banner{max-width:1240px;margin:12px auto 0;padding:10px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn-ink);font-weight:600;font-size:13px}
 .banner[hidden]{display:none}
 .gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:16px}
@@ -143,7 +144,7 @@ body.locked header,body.locked main,body.locked .banner{visibility:hidden}
     <button class="btn" id="logout" type="button">ログアウト</button>
     <button class="btn" id="reload" type="button" title="今すぐ更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>更新</button>
     <button class="btn" id="gpxOut" type="button" title="表示中の条件の軌跡をGPXで保存"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>軌跡GPX</button>
-    <button class="btn primary" id="csv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>CSV（表示中の条件）</button>
+    <button class="btn primary" id="csv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>人のCSV</button>
   </div>
   <div class="filters">
     <div class="seg" id="range" role="group" aria-label="期間">
@@ -169,10 +170,10 @@ body.locked header,body.locked main,body.locked .banner{visibility:hidden}
   <div class="grid">
     <section class="card wide" id="merge">
       <div class="card-h">
-        <div><h2>ルートヒストリーのデータを結合</h2><p class="sub">メンバーから集めたGPXを読み込むと、記録した瞬間の位置を求めて記録に結びつけ、軌跡も保存します（ファイル名をメンバー名にすると自動で割り当て）</p></div>
+        <div><h2>ルートヒストリーのデータを結合</h2><p class="sub">メンバーから集めたGPXを読み込むと、人と物の記録それぞれに、記録した瞬間の位置を結びつけ、軌跡も保存します（ファイル名をメンバー名にすると自動で割り当て）</p></div>
         <div class="gpx-tools">
           <label class="btn file-btn">GPXファイルを選ぶ（複数可）<input type="file" id="gpxIn" multiple accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
-          <select class="sel" id="gpxGap" aria-label="許容する時間差"><option value="60">時間差 1分以内</option><option value="180">3分以内</option><option value="300" selected>5分以内</option><option value="900">15分以内</option></select>
+          <span class="live">時間差 1分以内で結合</span>
           <button class="btn" id="gpxRun" type="button" disabled>結合する</button>
           <button class="btn primary" id="gpxSave" type="button" hidden>結合結果を保存</button>
         </div>
@@ -196,9 +197,17 @@ body.locked header,body.locked main,body.locked .banner{visibility:hidden}
       <h2>年齢層別</h2><p class="sub">記録数（バーの長さ）と観測人数</p>
       <div class="chart" id="cAge"></div>
     </section>
+    <section class="card">
+      <h2>動き別</h2><p class="sub">複数選んだ記録は、それぞれに数えます</p>
+      <div class="chart" id="cMotion"></div>
+    </section>
+    <section class="card">
+      <h2>移動の方向</h2><p class="sub">歩いている・走っている・自転車で移動の記録</p>
+      <div class="chart" id="cDir"></div>
+    </section>
 
     <section class="card wide">
-      <h2>グループ × 年齢層</h2><p class="sub">記録数のクロス集計（色が濃いほど多い）</p>
+      <h2>グループ × 年齢層</h2><p class="sub">記録数のクロス集計（色が濃いほど多い）。年齢を複数選んだ記録は、それぞれの年齢層に数えます</p>
       <div class="scroll" id="xtab"></div>
     </section>
 
@@ -216,11 +225,19 @@ body.locked header,body.locked main,body.locked .banner{visibility:hidden}
       <div class="card-h">
         <div><h2>記録一覧</h2><p class="sub" id="listSub">&nbsp;</p></div>
         <div class="tbl-tools">
-          <input class="inp" id="q" type="search" placeholder="メモ・名前で検索" aria-label="検索">
+          <input class="inp" id="q" type="search" placeholder="定型文・メモ・名前で検索" aria-label="検索">
         </div>
       </div>
       <div class="scroll" id="list"></div>
       <div class="more"><button class="btn" id="moreBtn" type="button" hidden>さらに表示</button></div>
+    </section>
+
+    <section class="card wide">
+      <div class="card-h">
+        <div><h2>物の記録</h2><p class="sub" id="objSub">&nbsp;</p></div>
+        <div class="tbl-tools"><button class="btn" id="csvObj" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>物のCSV</button></div>
+      </div>
+      <div class="scroll" id="objs"></div>
     </section>
   </div>
 </main>
@@ -236,7 +253,16 @@ const GROUPS = [
   ["BG", "男の子のグループ", "👬", "--g-BG"], ["B", "男の子1人", "👦", "--g-BG"],
   ["MX", "年齢差のあるグループ", "🧓🧒", "--g-MX"],
 ];
-const AGES = ["15-18", "19-22", "23-34", "35-64", "65+"];
+const AGES = ["-15", "15-18", "19-22", "23-34", "35-64", "65+", "unknown"];
+const ageLbl = a => a === "unknown" ? "不明" : a;   // unknown = 年齢層不明
+const agesOf = r => String(r.age || "").split("|").filter(Boolean);   // 年齢は複数選択（"-15|35-64"）
+const ageText = a => String(a || "").split("|").filter(Boolean).map(ageLbl).join("・");
+const MOTIONS = { standing: "立っている", sitting: "座っている", walking: "歩いている", running: "走っている", cycling: "自転車で移動", other: "その他" };
+const MOTION_ALL = { ...MOTIONS, moving: "動いている" };   // moving は以前の記録
+const DIRS = { to_station: "駅方向へ", from_station: "駅から離れる方向へ", crossing: "横切る・その他", mixed: "混在・不明" };
+const motionsOf = r => String(r.motion || "").split("|").filter(Boolean);
+const motionText = r => motionsOf(r).map(x => MOTION_ALL[x] || x).join("・") + (r.direction ? `（${DIRS[r.direction] || r.direction}）` : "");
+const AGE_COLS = ["age_u15", "age_15_18", "age_19_22", "age_23_34", "age_35_64", "age_65p", "age_unknown"];
 const G = Object.fromEntries(GROUPS.map(([c, l, i, v]) => [c, { code: c, label: l, icon: i, color: `var(${v})` }]));
 const gInfo = c => G[c] || { code: c, label: c === "?" ? "不明" : c, icon: "", color: "var(--g-Q)" };
 
@@ -250,7 +276,9 @@ const WD = "日月火水木金土";
 const md = ms => { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`; };
 const ymd = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const startOfDay = ms => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const cntL = v => v >= 31 ? "30+" : String(v);
 const range = (lo, hi) => lo === hi ? `${lo}` : `${lo}〜${hi}`;
+const rangeR = (lo, hi, mode) => mode === "tally" ? String(lo) : lo === hi ? cntL(lo) : `${cntL(lo)}〜${cntL(hi)}`;   // 1件の記録の人数（31 は 30+。大人数モードは正確な数）
 const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v.replace(/var\((.*)\)/, "$1")).trim();
 function localISO(ms){ const d = new Date(ms), o = -d.getTimezoneOffset(), a = Math.abs(o);
   return `${ymd(ms)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3, "0")}${o >= 0 ? "+" : "-"}${pad(Math.floor(a / 60))}:${pad(a % 60)}`; }
@@ -265,7 +293,7 @@ const tracksShown = () => S.tracks.filter(t => !S.user || t.user === S.user);
 const posOf = r => r.gpxLat != null ? { lat: r.gpxLat, lng: r.gpxLng, src: "GPX" } : r.lat != null ? { lat: r.lat, lng: r.lng, src: "端末" } : null;
 
 /* ---------- state ---------- */
-const S = { tracks: [], all: [], range: "today", user: "", group: "", age: "", q: "", shown: 100 };
+const S = { objects: [], tracks: [], all: [], range: "today", user: "", group: "", age: "", q: "", shown: 100 };
 
 function period(){
   const now = Date.now(), t0 = startOfDay(now);
@@ -288,6 +316,7 @@ async function load(){
     if (!r.ok) throw new Error("HTTP " + r.status);
     const j = await r.json();
     S.all = j.records.filter(x => !x.deleted);
+    try { const ob = await fetch(`/api/admin/objects?from=${f}&to=${Math.round(t)}`, { headers: { "x-admin-key": KEY } }); if (ob.ok) S.objects = (await ob.json()).objects; } catch {}
     try { const tr = await fetch(`/api/admin/tracks?from=${f}&to=${Math.round(t)}`, { headers: { "x-admin-key": KEY } }); if (tr.ok) S.tracks = (await tr.json()).tracks; } catch {}
     $("#live").classList.remove("off"); $("#liveTxt").textContent = `${hms(Date.now())} に更新`;
     banner("");
@@ -301,8 +330,8 @@ function banner(m){ const b = $("#banner"); b.textContent = m; b.hidden = !m; }
 
 function filtered(){
   const q = S.q.trim().toLowerCase();
-  return S.all.filter(r => (!S.user || r.user === S.user) && (!S.group || r.group === S.group) && (!S.age || r.age === S.age)
-    && (!q || (r.note || "").toLowerCase().includes(q) || (r.user || "").toLowerCase().includes(q)));
+  return S.all.filter(r => (!S.user || r.user === S.user) && (!S.group || r.group === S.group) && (!S.age || agesOf(r).includes(S.age))
+    && (!q || (r.note || "").toLowerCase().includes(q) || (r.memo || "").toLowerCase().includes(q) || (r.user || "").toLowerCase().includes(q)));
 }
 
 function renderFilters(){
@@ -310,7 +339,7 @@ function renderFilters(){
   const users = [...new Set(S.all.map(r => r.user))].sort();
   keep("#fUser", `<option value="">全メンバー</option>` + users.map(u => `<option>${esc(u)}</option>`).join(""), S.user);
   keep("#fGroup", `<option value="">全グループ</option>` + GROUPS.map(([c, l, i]) => `<option value="${c}">${i} ${l}</option>`).join(""), S.group);
-  keep("#fAge", `<option value="">全年齢</option>` + AGES.map(a => `<option>${a}</option>`).join(""), S.age);
+  keep("#fAge", `<option value="">全年齢</option>` + AGES.map(a => `<option value="${a}">${ageLbl(a)}</option>`).join(""), S.age);
 }
 
 /* ---------- tooltip ---------- */
@@ -399,7 +428,9 @@ function hBars(el, items){
 }
 function agg(rows, key, keys){
   const m = Object.fromEntries(keys.map(k => [k, { n: 0, lo: 0, hi: 0 }]));
-  for (const r of rows) { const v = m[r[key]] || (m[r[key]] = { n: 0, lo: 0, hi: 0 }); v.n++; v.lo += r.countMin; v.hi += r.countMax; }
+  for (const r of rows) for (const kv of (key === "age" ? agesOf(r) : key === "motion" ? motionsOf(r) : [r[key]])) {   // 年齢・動きは選ばれたものそれぞれに数える
+    if (kv === "" || kv == null) continue;
+    const v = m[kv] || (m[kv] = { n: 0, lo: 0, hi: 0 }); v.n++; v.lo += r.countMin; v.hi += r.countMax; }
   return m;
 }
 
@@ -407,18 +438,18 @@ function crossTab(rows){
   const el = $("#xtab");
   if (!rows.length) { el.innerHTML = `<div class="empty">この条件の記録はまだありません</div>`; return; }
   const m = {}; let max = 0;
-  for (const r of rows) { const k = r.group + "|" + r.age; m[k] = (m[k] || 0) + 1; max = Math.max(max, m[k]); }
+  for (const r of rows) for (const a of agesOf(r)) { const k = r.group + "|" + a; m[k] = (m[k] || 0) + 1; max = Math.max(max, m[k]); }
   const shade = v => { if (!v) return ""; const t = v / max; const step = t > .8 ? 5 : t > .6 ? 4 : t > .4 ? 3 : t > .2 ? 2 : 1;
     return `background:var(--seq-${step});color:${step >= 4 ? "var(--accent-ink)" : "var(--ink)"}`; };
   const groups = GROUPS.filter(([c]) => rows.some(r => r.group === c));
   const extra = [...new Set(rows.map(r => r.group))].filter(c => !G[c]);
-  let h = `<table class="xt"><thead><tr><th>グループ ＼ 年齢層</th>${AGES.map(a => `<th class="num">${a}</th>`).join("")}<th>合計</th></tr></thead><tbody>`;
+  let h = `<table class="xt"><thead><tr><th>グループ ＼ 年齢層</th>${AGES.map(a => `<th class="num">${ageLbl(a)}</th>`).join("")}<th>合計</th></tr></thead><tbody>`;
   for (const c of [...groups.map(g => g[0]), ...extra]) {
     const gi = gInfo(c); let tot = 0;
     h += `<tr><td><span class="emo">${gi.icon}</span> ${esc(gi.label)}</td>` + AGES.map(a => { const v = m[c + "|" + a] || 0; tot += v;
       return `<td class="c num" style="${shade(v)}">${v || "·"}</td>`; }).join("") + `<td class="num"><b>${tot}</b></td></tr>`;
   }
-  h += `<tr><td><b>合計</b></td>` + AGES.map(a => `<td class="num"><b>${rows.filter(r => r.age === a).length}</b></td>`).join("") + `<td class="num"><b>${rows.length}</b></td></tr>`;
+  h += `<tr><td><b>合計</b></td>` + AGES.map(a => `<td class="num"><b>${rows.filter(r => agesOf(r).includes(a)).length}</b></td>`).join("") + `<td class="num"><b>${rows.length}</b></td></tr>`;
   el.innerHTML = h + "</tbody></table>";
 }
 
@@ -456,10 +487,14 @@ function mapView(rows){
     pts.push(...ll); }
   for (const r of rows) { const p = posOf(r); if (!p) continue; const gi = gInfo(r.group);
     L.circleMarker([p.lat, p.lng], { radius: 5 + Math.min(r.countMax, 30) / 3, color: cssv("--surface") || "#fff", weight: 2, fillColor: cssv(gi.color), fillOpacity: .9 })
-      .bindPopup(`<b>${md(r.clientTime)} ${hms(r.clientTime)}</b>　${esc(r.user)}<br>${gi.icon} ${esc(gi.label)}・${esc(r.age)}・${range(r.countMin, r.countMax)}人${r.note ? `<br>${esc(r.note)}` : ""}<br><span style="color:#888">位置：${p.src}</span>`)
+      .bindPopup(`<b>${md(r.clientTime)} ${hms(r.clientTime)}</b>　${esc(r.user)}<br>${gi.icon} ${esc(gi.label)}・${esc(ageText(r.age))}・${rangeR(r.countMin, r.countMax, r.countMode)}人${r.note ? `<br>${esc(r.note)}` : ""}<br><span style="color:#888">位置：${p.src}</span>`)
       .addTo(layer); pts.push([p.lat, p.lng]); }
+  for (const o of objsShown()) { if (o.gpxLat == null) continue;
+    L.marker([o.gpxLat, o.gpxLng], { icon: L.divIcon({ className: "", html: '<div style="width:14px;height:14px;border-radius:3px;background:#475569;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)"></div>', iconSize: [14, 14] }) })
+      .bindPopup(`<b>${md(o.clientTime)} ${hms(o.clientTime)}</b>　${esc(o.user)}<br>📦 ${esc(o.name)} ×${cntL(o.qty)}<br>${esc(o.place)}・${esc(o.state)}・${esc(o.feeling)}`).addTo(layer);
+    pts.push([o.gpxLat, o.gpxLng]); }
   if (pts.length) map.fitBounds(pts, { padding: [24, 24], maxZoom: 18 });
-  $("#mapLegend").innerHTML = GROUPS.filter(([c]) => c.length === 2).map(([c, l, i, v]) => `<span><i style="background:var(${v});border-radius:50%"></i><span class="emo">${i}</span> ${l}</span>`).join("") + `<span>（1人の記録も同じ色）</span><span><i style="background:var(--accent);height:3px;border-radius:2px"></i>軌跡</span>`;
+  $("#mapLegend").innerHTML = GROUPS.filter(([c]) => c.length === 2).map(([c, l, i, v]) => `<span><i style="background:var(${v});border-radius:50%"></i><span class="emo">${i}</span> ${l}</span>`).join("") + `<span>（1人の記録も同じ色）</span><span><i style="background:#475569"></i>物</span><span><i style="background:var(--accent);height:3px;border-radius:2px"></i>軌跡</span>`;
   setTimeout(() => map.invalidateSize(), 50);
 }
 
@@ -469,11 +504,12 @@ function listView(rows){
   $("#listSub").textContent = `${rows.length}件中 ${show.length}件を表示（新しい順）`;
   $("#moreBtn").hidden = rows.length <= S.shown;
   if (!rows.length) { el.innerHTML = `<div class="empty">この条件の記録はまだありません</div>`; return; }
-  el.innerHTML = `<table><thead><tr><th>日時</th><th>メンバー</th><th>グループ</th><th>年齢</th><th class="r">人数</th><th>定型文（誰、どこ、何してる、感情）</th><th>位置</th><th></th></tr></thead><tbody>` +
+  el.innerHTML = `<table><thead><tr><th>日時</th><th>メンバー</th><th>グループ</th><th>年齢</th><th class="r">人数</th><th>動き</th><th>定型文（誰、どこ、何してる、感情）・メモ</th><th>位置</th><th></th></tr></thead><tbody>` +
     show.map(r => { const gi = gInfo(r.group), p = posOf(r);
       return `<tr><td class="num" style="white-space:nowrap">${md(r.clientTime)} ${hms(r.clientTime)}</td><td>${esc(r.user)}</td>
-      <td><span class="chip" style="--c:${gi.color}"><span class="emo">${gi.icon}</span>${esc(gi.label)}</span></td><td class="num">${esc(r.age)}</td>
-      <td class="r num">${range(r.countMin, r.countMax)}</td><td class="note">${esc(r.note)}</td>
+      <td><span class="chip" style="--c:${gi.color}"><span class="emo">${gi.icon}</span>${esc(gi.label)}</span></td><td class="num">${esc(ageText(r.age))}</td>
+      <td class="r num">${rangeR(r.countMin, r.countMax, r.countMode)}${r.countMode === "tally" ? '<br><small style="color:var(--muted)">大人数</small>' : ""}</td><td>${esc(motionText(r))}</td>
+      <td class="note">${esc(r.note)}${r.memo ? `<br><span style="color:var(--muted)">📝 ${esc(r.memo)}</span>` : ""}</td>
       <td>${p ? `<span class="tag">${p.src}${r.gpxDiffSec != null && p.src === "GPX" ? ` ±${r.gpxDiffSec}秒` : ""}</span>` : `<span class="tag warn">なし</span>`}</td>
       <td><button class="del" data-del="${esc(r.id)}" type="button" aria-label="この記録を削除" title="削除（管理用パスワードが必要）">${ICON_DEL}</button></td></tr>`; }).join("") + `</tbody></table>`;
 }
@@ -504,31 +540,70 @@ function kpis(rows){
   $("#kLs").textContent = last ? `${md(last.clientTime)}・${last.user}` : " ";
 }
 
+const objsShown = () => { const q = S.q.trim().toLowerCase();
+  return S.objects.filter(o => (!S.user || o.user === S.user) && (!q || [o.name, o.place, o.state, o.feeling, o.memo, o.user].join(" ").toLowerCase().includes(q))); };
+function objView(){
+  const a = objsShown().sort((x, y) => y.clientTime - x.clientTime), el = $("#objs");
+  $("#objSub").textContent = `${a.length}件（メンバー・期間・検索の条件を反映）`;
+  if (!a.length) { el.innerHTML = `<div class="empty">この条件の物の記録はまだありません</div>`; return; }
+  el.innerHTML = `<table><thead><tr><th>日時</th><th>メンバー</th><th>物</th><th class="r">数</th><th>どこ</th><th>状態</th><th>感情</th><th>メモ</th><th>位置</th><th></th></tr></thead><tbody>` +
+    a.map(o => `<tr><td class="num" style="white-space:nowrap">${md(o.clientTime)} ${hms(o.clientTime)}</td><td>${esc(o.user)}</td><td><b>${esc(o.name)}</b></td>
+      <td class="r num">${cntL(o.qty)}</td><td>${esc(o.place)}</td><td>${esc(o.state)}</td><td>${esc(o.feeling)}</td><td class="note">${esc(o.memo)}</td>
+      <td>${o.gpxLat != null ? `<span class="tag">GPX ±${o.gpxDiffSec}秒</span>` : `<span class="tag warn">なし</span>`}</td>
+      <td><button class="del" data-odel="${esc(o.id)}" type="button" aria-label="この物の記録を削除">${ICON_DEL}</button></td></tr>`).join("") + `</tbody></table>`;
+}
+$("#objs").addEventListener("click", async e => {
+  const b = e.target.closest("[data-odel]"); if (!b) return;
+  const o = S.objects.find(x => x.id === b.dataset.odel);
+  if (!o || !confirm(`${md(o.clientTime)} ${hms(o.clientTime)}（${o.user}）の「${o.name}」を削除しますか？`)) return;
+  const res = await fetch(`/api/admin/objects/${encodeURIComponent(o.id)}`, { method: "DELETE", headers: { "x-admin-key": KEY } });
+  const j = await res.json().catch(() => ({}));
+  if (res.status === 401 || res.status === 403) { lock(j.error || "もう一度ログインしてください"); return; }
+  if (!res.ok) { banner("削除できませんでした：" + (j.error || res.status)); return; }
+  S.objects = S.objects.filter(x => x.id !== o.id); render();
+});
+$("#csvObj").addEventListener("click", () => {
+  const rows = objsShown().sort((a, b) => a.clientTime - b.clientTime);
+  const cols = ["id","user","datetime_local","epoch_ms","object","qty","qty_over30","place","state","feeling","memo","gpx_lat","gpx_lng","gpx_diff_sec","gpx_file","server_time"];
+  const q = v => { const s = v == null ? "" : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const body = rows.map(o => [o.id, o.user, localISO(o.clientTime), o.clientTime, o.name, o.qty, o.qty >= 31 ? 1 : 0, o.place, o.state, o.feeling, o.memo,
+    o.gpxLat, o.gpxLng, o.gpxDiffSec, o.gpxFile, o.serverTime ? localISO(o.serverTime) : ""].map(q).join(","));
+  const blob = new Blob(["\ufeff" + [cols.join(","), ...body].join("\r\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `observations_objects_${ymd(Date.now())}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
 function render(){
   const rows = filtered();
+  objView();
   kpis(rows);
   timeChart(rows);
   const ga = agg(rows, "group", GROUPS.map(g => g[0]));
   hBars($("#cGroup"), GROUPS.map(([c, l, i]) => ({ label: `${i} ${l}`, ...ga[c] })).concat(Object.keys(ga).filter(c => !G[c]).map(c => ({ label: gInfo(c).label, ...ga[c] }))));
   const aa = agg(rows, "age", AGES);
-  hBars($("#cAge"), AGES.map(a => ({ label: a, ...aa[a] })));
+  hBars($("#cAge"), AGES.map(a => ({ label: ageLbl(a), ...aa[a] })));
+  const ma = agg(rows, "motion", Object.keys(MOTIONS));
+  hBars($("#cMotion"), Object.keys(ma).map(k => ({ label: MOTION_ALL[k] || k, ...ma[k] })));
+  const da = agg(rows, "direction", Object.keys(DIRS));
+  hBars($("#cDir"), Object.keys(DIRS).map(k => ({ label: DIRS[k], ...da[k] })));
   crossTab(rows); memberTable(rows); mapView(rows); listView(rows);
 }
 
 /* ---------- CSV ---------- */
 $("#csv").addEventListener("click", () => {
   const rows = [...filtered()].sort((a, b) => a.clientTime - b.clientTime);
-  const cols = ["id","user","datetime_local","epoch_ms","age","group","group_label","gender","count_min","count_max","note","who","place","action","feeling","device_lat","device_lng","device_acc_m","gpx_lat","gpx_lng","gpx_diff_sec","gpx_file","server_time"];
+  const cols = ["id","user","datetime_local","epoch_ms","age",...AGE_COLS,"group","group_label","gender","count_min","count_max","count_over30","count_mode","note","who","place","motion",...Object.keys(MOTIONS).map(k => "motion_" + k),"direction","action","feeling","memo","gpx_lat","gpx_lng","gpx_diff_sec","gpx_file","server_time"];
   const q = v => { const s = v == null ? "" : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const body = rows.map(r => [r.id, r.user, localISO(r.clientTime), r.clientTime, r.age, r.group, gInfo(r.group).label, r.gender, r.countMin, r.countMax, r.note, ...(() => { const p = parseNote(r.note) || {}; return [p.who, p.place, p.action, p.feeling]; })(),
-    r.lat, r.lng, r.acc, r.gpxLat, r.gpxLng, r.gpxDiffSec, r.gpxFile, r.serverTime ? localISO(r.serverTime) : ""].map(q).join(","));
+  const body = rows.map(r => { const p = parseNote(r.note) || {}, ages = agesOf(r);
+    return [r.id, r.user, localISO(r.clientTime), r.clientTime, r.age, ...AGES.map(a => ages.includes(a) ? 1 : 0), r.group, gInfo(r.group).label, r.gender, r.countMin, r.countMax, r.countMax >= 31 ? 1 : 0, r.countMode || "",
+      r.note, p.who, p.place, r.motion, ...Object.keys(MOTIONS).map(k => motionsOf(r).includes(k) ? 1 : 0), r.direction, p.action, p.feeling, r.memo, r.gpxLat, r.gpxLng, r.gpxDiffSec, r.gpxFile, r.serverTime ? localISO(r.serverTime) : ""].map(q).join(","); });
   const blob = new Blob(["﻿" + [cols.join(","), ...body].join("\r\n")], { type: "text/csv" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `observations_${ymd(Date.now())}.csv`; a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `observations_people_${ymd(Date.now())}.csv`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
 
 /* ---------- ルートヒストリーのGPXを結合 ---------- */
-const GX = { files: [], matches: new Map() };
+const GX = { files: [], matches: new Map(), omatches: new Map() };
 function parseGPX(text){
   const x = new DOMParser().parseFromString(text, "application/xml");
   if (x.getElementsByTagName("parsererror").length) throw new Error("GPXを読み込めません");
@@ -546,6 +621,11 @@ function locate(pts, T, gap){
   }
   const c = [p, n].filter(Boolean).sort((a, b) => Math.abs(a.t - T) - Math.abs(b.t - T))[0];
   return c && Math.abs(c.t - T) <= gap ? { lat: c.lat, lng: c.lng, diff: Math.abs(c.t - T) / 1000, interp: false } : null;
+}
+async function adminObjects(from, to){
+  const r = await fetch(`/api/admin/objects?from=${Math.floor(from)}&to=${Math.ceil(to)}`, { headers: { "x-admin-key": KEY } });
+  if (r.status === 401 || r.status === 403) { lock("もう一度ログインしてください"); throw new Error("auth"); }
+  return (await r.json()).objects;
 }
 async function adminRecords(from, to){
   const r = await fetch(`/api/admin/records?from=${Math.floor(from)}&to=${Math.ceil(to)}`, { headers: { "x-admin-key": KEY } });
@@ -581,7 +661,7 @@ $("#gpxIn").addEventListener("change", async e => {
   e.target.value = ""; $("#gpxSave").hidden = true; renderGpxFiles();
 });
 $("#gpxRun").addEventListener("click", async () => {
-  const gap = +$("#gpxGap").value * 1000; GX.matches.clear(); $("#gpxRun").disabled = true;
+  const gap = 60000; GX.matches.clear(); GX.omatches.clear(); $("#gpxRun").disabled = true;   // 許容する時間差は1分に固定
   try {
     for (const f of GX.files) {
       if (!f.user) { f.result = { text: "誰のGPXかを選んでください", bad: true }; continue; }
@@ -589,8 +669,13 @@ $("#gpxRun").addEventListener("click", async () => {
       let ok = 0, sum = 0;
       for (const r of recs) { const m = locate(f.pts, r.clientTime, gap); if (!m) continue; ok++; sum += m.diff;
         GX.matches.set(r.id, { id: r.id, gpxLat: +m.lat.toFixed(7), gpxLng: +m.lng.toFixed(7), gpxDiffSec: +m.diff.toFixed(1), gpxInterp: m.interp, gpxFile: f.name }); }
-      f.result = recs.length ? { text: `${f.user} の記録 ${recs.length}件中 ${ok}件に位置を結合${ok ? `（平均の時間差 ${(sum / ok).toFixed(1)}秒）` : ""}・軌跡も保存します`, bad: !ok }
-                             : { text: `${f.user} のこの時間帯の記録はありません（軌跡だけ保存します）`, bad: true };
+      const objs = (await adminObjects(f.pts[0].t - gap, f.pts[f.pts.length - 1].t + gap)).filter(o => o.user === f.user);
+      let ook = 0;
+      for (const o of objs) { const m = locate(f.pts, o.clientTime, gap); if (!m) continue; ook++;
+        GX.omatches.set(o.id, { id: o.id, gpxLat: +m.lat.toFixed(7), gpxLng: +m.lng.toFixed(7), gpxDiffSec: +m.diff.toFixed(1), gpxFile: f.name }); }
+      const tot = recs.length + objs.length;
+      f.result = tot ? { text: `${f.user}：人の記録 ${recs.length}件中 ${ok}件・物の記録 ${objs.length}件中 ${ook}件に位置を結合${ok ? `（人の平均時間差 ${(sum / ok).toFixed(1)}秒）` : ""}・軌跡も保存します`, bad: !(ok + ook) }
+                     : { text: `${f.user} のこの時間帯の記録はありません（軌跡だけ保存します）`, bad: true };
     }
     $("#gpxSave").hidden = !GX.files.some(f => f.user);
   } catch (e) { if (e.message !== "auth") banner("結合できませんでした：" + e.message); }
@@ -601,6 +686,8 @@ $("#gpxSave").addEventListener("click", async () => {
   try {
     const items = [...GX.matches.values()];
     if (items.length) { const r = await fetch("/api/records/gpx", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items }) }); if (!r.ok) throw new Error("HTTP " + r.status); }
+    const oitems = [...GX.omatches.values()];
+    if (oitems.length) { const r = await fetch("/api/objects/gpx", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: oitems }) }); if (!r.ok) throw new Error("HTTP " + r.status); }
     let n = 0;
     for (const f of GX.files.filter(f => f.user)) {
       const r = await fetch("/api/tracks/import", { method: "POST", headers: { "content-type": "application/json" },
@@ -608,7 +695,7 @@ $("#gpxSave").addEventListener("click", async () => {
       if (r.ok) n++;
     }
     banner(""); b.hidden = true;
-    GX.files = []; GX.matches.clear(); $("#gpxList").innerHTML = `<div class="gpxf"><div class="r">保存しました：位置 ${items.length}件・軌跡 ${n}本</div></div>`; syncGpxBtns();
+    GX.files = []; GX.matches.clear(); $("#gpxList").innerHTML = `<div class="gpxf"><div class="r">保存しました：人の位置 ${items.length}件・物の位置 ${oitems.length}件・軌跡 ${n}本</div></div>`; syncGpxBtns();
     await load();
   } catch (e) { banner("保存できませんでした：" + e.message); }
   b.disabled = false;

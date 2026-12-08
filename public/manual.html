@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e6b5c">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>使い方 ｜ ゼミ観測ログ</title>
+<style>
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --ink:#15201c; --muted:#69736f; --line:#e1e5e2;
+  --accent:#0e6b5c; --accent-ink:#ffffff; --accent-soft:#e2f0ec; --warn-bg:#fdecc8; --warn-ink:#7a4300;
+  --practice-bg:#ffe3c2; --practice-ink:#8a3b00;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1412;--surface:#161f1c;--ink:#e7eeea;--muted:#93a19b;--line:#27322e;
+  --accent:#3db49e;--accent-ink:#04201a;--accent-soft:#1a332d;--warn-bg:#3a2a0e;--warn-ink:#f5c97a;--practice-bg:#4a2c0c;--practice-ink:#ffc58a}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;line-height:1.75;font-size:15.5px;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .mark{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+header b{font-size:16px;flex:1}
+header a{font-size:13.5px;font-weight:700;color:var(--accent-ink);background:var(--accent);text-decoration:none;padding:7px 12px;border-radius:99px}
+main{max-width:720px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:26px;line-height:1.35;margin:8px 0 6px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px}
+nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 22px}
+nav.toc b{font-size:13px;color:var(--muted)}
+nav.toc ol{margin:6px 0 0;padding-left:1.4em;columns:2;column-gap:24px;font-size:14px}
+@media (max-width:520px){nav.toc ol{columns:1}}
+nav.toc a{color:var(--ink);text-decoration:none}
+nav.toc a:hover{color:var(--accent);text-decoration:underline}
+section{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 18px 8px;margin:0 0 14px;scroll-margin-top:70px}
+h2{font-size:19px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:14px}
+h3{font-size:15.5px;margin:16px 0 4px}
+p{margin:0 0 10px}
+ol,ul{margin:0 0 12px;padding-left:1.4em}
+li{margin:3px 0}
+.btn-ui{display:inline-block;padding:0 8px;border-radius:7px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:13.5px;line-height:1.7;white-space:nowrap}
+.chip-ui{display:inline-block;padding:0 8px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:13.5px;line-height:1.6;white-space:nowrap}
+.note{border-radius:13px;padding:10px 14px;margin:4px 0 12px;font-size:14px;background:var(--accent-soft)}
+.warn{border-radius:13px;padding:10px 14px;margin:4px 0 12px;font-size:14px;background:var(--warn-bg);color:var(--warn-ink);font-weight:600}
+.practice{border-radius:13px;padding:10px 14px;margin:4px 0 12px;font-size:14px;background:var(--practice-bg);color:var(--practice-ink);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:700}
+td:first-child{white-space:nowrap;font-weight:700}
+.ex{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;background:var(--bg);border-radius:8px;padding:2px 7px}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:24px}
+</style>
+</head>
+<body>
+<header><span class="mark"></span><b>ゼミ観測ログ 使い方</b><a href="./">アプリに戻る</a></header>
+<main>
+  <h1>使い方マニュアル</h1>
+  <p class="lead">観測の前に一度読んでおくと、当日迷いません。はじめての人は、まず「練習モード」で1件記録してみてください。</p>
+
+  <nav class="toc" aria-label="目次"><b>目次</b>
+    <ol>
+      <li><a href="#prepare">はじめる前に</a></li>
+      <li><a href="#practice">練習モード</a></li>
+      <li><a href="#flow">1件の記録の流れ</a></li>
+      <li><a href="#person">人の記録（各項目）</a></li>
+      <li><a href="#count">人数・大人数モード</a></li>
+      <li><a href="#object">物の記録</a></li>
+      <li><a href="#edit">記録の確認・編集・削除</a></li>
+      <li><a href="#gpx">ルートヒストリーとGPX</a></li>
+      <li><a href="#trouble">困ったとき</a></li>
+    </ol>
+  </nav>
+
+  <section id="prepare">
+    <h2><span class="n">1</span>はじめる前に</h2>
+    <ol>
+      <li><b>名前を決める</b>：最初に名前を聞かれます。ローマ字の短い名前（例：<span class="ex">yamada</span>）にしてください。同じ名前を別の人が使っていると注意が出ます。</li>
+      <li><b>ホーム画面に追加</b>：アプリのように使えます。
+        <ul><li>iPhone：Safariで開く → 共有ボタン →「ホーム画面に追加」</li>
+        <li>Android：Chromeのメニュー →「ホーム画面に追加」</li></ul></li>
+      <li><b>ルートヒストリーを入れておく</b>：記録した場所は、ルートヒストリーの軌跡から求めます。アプリの「開く」から起動できます。</li>
+      <li><b>スマホの時刻</b>：「日付と時刻を自動設定」をオンにしておいてください。時刻がずれると、場所もずれます。</li>
+    </ol>
+  </section>
+
+  <section id="practice">
+    <h2><span class="n">2</span>練習モード</h2>
+    <div class="practice">🧪 練習モード中の記録は、そのスマホの中だけに保存されます。本番のデータには一切残らないので、自由に試してください。</div>
+    <ul>
+      <li>はじめて開いたときは、自動で練習モードになり、チュートリアルが始まります。</li>
+      <li>練習中は画面上に「練習中」と表示され、記録ボタンがオレンジ色になります。</li>
+      <li>慣れたら、画面上の <span class="btn-ui">本番に切り替え</span> か、右上のメニュー（≡）→「本番モードに切り替える」で本番にします。</li>
+      <li>メニューからは、チュートリアルをもう一度見る・練習データを消す・練習モードに戻す、もできます。</li>
+    </ul>
+    <div class="warn">本番の観測を始める前に、画面上に「練習中」が出ていないか必ず確認してください。練習モードのままだと、記録がみんなと共有されません。</div>
+  </section>
+
+  <section id="flow">
+    <h2><span class="n">3</span>1件の記録の流れ</h2>
+    <ol>
+      <li>人や物を見つけたら、まず <span class="btn-ui">今の時刻を記録</span> を押す（観察時刻が確定します）。</li>
+      <li>「👥 人」か「📦 物」を選ぶ（左右にスワイプでも切り替え）。</li>
+      <li>項目を入力する。</li>
+      <li><span class="btn-ui">記録する</span> を押す。足りない項目があると、ボタンに「未入力：〇〇」と出て押せません。</li>
+    </ol>
+    <div class="note">記録される時刻は「今の時刻を記録」を押した瞬間です。入力に時間がかかっても、場所は見た瞬間のものになります。押し直したいときは「取り直す」。保存すると時刻はリセットされるので、次の観察ではまた押します。</div>
+    <p>記録した直後の数秒間は、画面下の「取り消す」で取り消せます。</p>
+  </section>
+
+  <section id="person">
+    <h2><span class="n">4</span>人の記録（各項目）</h2>
+    <p>メモ以外はすべて必須です。定型文は名詞や動詞だけで短く書きます（「〜していた」「〜だった」は不要）。</p>
+    <table>
+      <tr><th>項目</th><th>入れ方</th></tr>
+      <tr><td>年齢</td><td>複数選べます（親子なら <span class="chip-ui">-15</span> と <span class="chip-ui">35-64</span>）。見た目で判断できないときは <span class="chip-ui">不明</span>（不明は他と一緒には選べません）。</td></tr>
+      <tr><td>グループ</td><td>カップル・家族・女の子・男の子・男女・年齢差のあるグループ。人数が1人なら「女の子1人」「男の子1人」に自動で変わります。</td></tr>
+      <tr><td>人数</td><td>次の章で説明します。</td></tr>
+      <tr><td>誰</td><td>候補から選びます。カップルが女子高校生と男子高校生なら両方選びます。当てはまらないときは「その他…」で特徴を入力。<br>※「女の子」のグループでは男性の候補、「男の子」のグループでは女性の候補は選べません。</td></tr>
+      <tr><td>どこ</td><td>居る場所を具体的に（例：テラスベンチ、改札前）。</td></tr>
+      <tr><td>動き</td><td>立っている／座っている／歩いている／走っている／自転車で移動／その他。グループ内で違えば複数選びます。</td></tr>
+      <tr><td>方向</td><td>歩く・走る・自転車のときだけ出ます：駅方向へ／駅から離れる方向へ／横切る・その他／混在・不明。</td></tr>
+      <tr><td>何してる</td><td>していること（例：雑談、待ち合わせ）。</td></tr>
+      <tr><td>自分の感情</td><td>あなたが感じたこと。候補は出ないので、<b>毎回自分の言葉で</b>書いてください。</td></tr>
+      <tr><td>メモ</td><td>任意。定型文に入らないこと（例：雨が降り始めた）。</td></tr>
+    </table>
+  </section>
+
+  <section id="count">
+    <h2><span class="n">5</span>人数・大人数モード</h2>
+    <h3>ふだん：1つの数</h3>
+    <p>−／＋ で人数を入れます（長押しで連続）。30人を超えるときは「30+」まで上がります。</p>
+    <h3>正確に数えられないとき：範囲で入力</h3>
+    <p>「範囲で入力」を押すと、「3〜5人」のように最小と最大を入れられます。</p>
+    <h3>大人数のとき：大人数モード</h3>
+    <p>飲み会帰りの集団など、人数が多いときに使います。</p>
+    <ol>
+      <li><span class="btn-ui">👥 大人数モード（数えながらタップ）</span> を押す。</li>
+      <li>集団を見ながら、1人通るごとに大きな「＋1」をタップ。まとまっていれば「＋5」「＋10」。押しすぎたら「−1」。</li>
+      <li>数え終わったら <span class="btn-ui">この人数で決定</span>。正確な人数（999人まで）が入ります。</li>
+    </ol>
+    <div class="note">大人数モードで数えた人数は、記録の一覧やCSVで「大人数モードで数えた人数」として区別されます（CSVの <span class="ex">count_mode</span> 列が <span class="ex">tally</span>）。</div>
+  </section>
+
+  <section id="object">
+    <h2><span class="n">6</span>物の記録</h2>
+    <p>人以外で気になったもの（自転車、看板、ゴミなど）を記録します。物・どこ・状態・感情を文字で入れ、数を −／＋ で選びます。メモは任意です。</p>
+    <ul>
+      <li>流れは人と同じで、まず「今の時刻を記録」を押します。</li>
+      <li>「記録後も『どこ』を残す」をオンにすると、同じ場所で続けて記録するときに便利です。</li>
+      <li>今日の自分の物の記録は、入力欄の下に一覧で出て、編集・削除できます。</li>
+    </ul>
+  </section>
+
+  <section id="edit">
+    <h2><span class="n">7</span>記録の確認・編集・削除</h2>
+    <ul>
+      <li>画面下の「記録」タブで、全員の記録が数秒ごとに更新されて見られます。</li>
+      <li>自分の記録には鉛筆マーク（編集）とゴミ箱マーク（削除）が出ます。</li>
+      <li>編集しても観察時刻は変わらないので、場所はそのままです。</li>
+      <li>電波がないときも記録・編集できます。つながったら自動で送られます（「送信待ち」と表示）。</li>
+    </ul>
+  </section>
+
+  <section id="gpx">
+    <h2><span class="n">8</span>ルートヒストリーとGPX</h2>
+    <ol>
+      <li>観測を始めるとき、アプリの「ルートヒストリー」の <span class="btn-ui">開く</span> から記録を開始します。</li>
+      <li>観測中は止めずにずっと記録しておきます。</li>
+      <li>終わったら、ルートヒストリーでGPXを書き出して提出します。ファイル名はアプリの名前と同じにしてください（例：<span class="ex">yamada.gpx</span>、<span class="ex">yamada_1019.gpx</span>）。</li>
+    </ol>
+    <div class="note">GPXを結合すると、人の記録と物の記録の両方に、観察時刻の位置が付きます。観察時刻の前後1分以内にGPXの地点がない記録には、位置が付きません。</div>
+  </section>
+
+  <section id="trouble">
+    <h2><span class="n">9</span>困ったとき</h2>
+    <table>
+      <tr><th>こんなとき</th><th>こうする</th></tr>
+      <tr><td>記録ボタンが押せない</td><td>ボタンに出ている「未入力：〇〇」を入れる。最初に「今の時刻を記録」を押したか確認。</td></tr>
+      <tr><td>「誰」の候補が押せない</td><td>グループと合わない候補です（女の子のグループで男子大学生など）。グループを確認してください。</td></tr>
+      <tr><td>みんなの記録に自分のが出ない</td><td>画面上に「練習中」が出ていないか確認。出ていたら本番に切り替えます。</td></tr>
+      <tr><td>「送信待ち」のまま</td><td>電波の良い場所で、画面上の通信表示をタップすると再送します。</td></tr>
+      <tr><td>画面が古いまま</td><td>アプリを一度閉じて開き直してください。</td></tr>
+      <tr><td>間違えて記録した</td><td>直後なら「取り消す」。あとからなら「記録」タブで編集か削除。</td></tr>
+    </table>
+  </section>
+
+  <footer>ゼミ観測ログ ・ <a href="./" style="color:var(--accent)">アプリに戻る</a></footer>
+</main>
+</body>
+</html>
